@@ -71,12 +71,12 @@ export default function MountainScene({ route, camps }) {
               y1={p.y}
               x2={p.x - 13}
               y2={p.y}
-              stroke="var(--cream)"
-              strokeOpacity="0.28"
+              stroke="var(--moss-text)"
+              strokeOpacity="0.48"
               strokeWidth="1.5"
               strokeDasharray="3 5"
             />
-            <circle cx={p.x} cy={p.y} r="7.5" fill="var(--peak-bot)" stroke="var(--trail-done)" strokeWidth="2.2" />
+            <circle cx={p.x} cy={p.y} r="7.5" fill="var(--peak-bot)" stroke="var(--moss-text)" strokeWidth="2.4" />
             <text
               x={labelX}
               y={p.y + 6}
@@ -89,7 +89,7 @@ export default function MountainScene({ route, camps }) {
               <path d={`M${p.x} ${p.y}V${p.y - pole}`} stroke="var(--cream)" strokeWidth="3" strokeLinecap="round" />
               <path
                 d={`M${p.x} ${p.y - pole}L${p.x + fly} ${p.y - pole + fly * 0.34}L${p.x} ${p.y - pole + fly * 0.68}Z`}
-                fill={isSummit ? 'var(--moss)' : 'var(--cream)'}
+                fill={isSummit ? 'var(--moss-text)' : 'var(--moss)'}
               />
             </g>
           </g>

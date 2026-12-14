@@ -44,14 +44,16 @@
   --peak-rim: #42424c;
   --peak-stroke: rgba(236, 236, 232, 0.24);
   --snow: #ecece8;
-  --trail-done: #e8e8e4;
+  --trail-done: #4f9657;
+  --trail-glow: rgba(79, 150, 87, 0.36);
   --star-opacity: 0.85;
   --cloud-rgb: 224, 224, 228;
   --scrim-rgb: 18, 18, 20;
   --grade-top: rgba(15, 15, 18, 0.24);
   --grade-mid: rgba(15, 15, 18, 0.28);
   --grade-bot: rgba(15, 15, 18, 0.62);
-  --card-shadow: 0 10px 30px -16px rgba(0, 0, 0, 0.55);
+  --card-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65), 0 0 32px -18px rgba(79, 150, 87, 0.24);
+  --nav-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6), 0 0 24px -14px rgba(79, 150, 87, 0.25);
 
   --mat: 7px;
   --radius: 20px;
@@ -94,6 +96,7 @@ html[data-theme="light"] {
   --peak-stroke: rgba(26, 31, 26, 0.24);
   --snow: #f3f4f0;
   --trail-done: #e5ece4;
+  --trail-glow: transparent;
   --star-opacity: 0;
   --cloud-rgb: 246, 248, 244;
   --scrim-rgb: 231, 233, 228;
@@ -101,6 +104,7 @@ html[data-theme="light"] {
   --grade-mid: rgba(223, 227, 220, 0.14);
   --grade-bot: rgba(223, 227, 220, 0.45);
   --card-shadow: 0 6px 24px -10px rgba(26, 31, 26, 0.14), 0 1px 2px rgba(26, 31, 26, 0.06);
+  --nav-shadow: 0 8px 24px -10px rgba(26, 31, 26, 0.18);
 }
 
 @layer base {
@@ -497,24 +501,25 @@ html[data-theme="light"] {
       linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bot) 100%);
   }
   .summit-glow {
-    background: radial-gradient(70% 55% at 62% 100%, rgba(255, 255, 255, 0.12), transparent 72%);
+    background: radial-gradient(70% 55% at 62% 100%, color-mix(in srgb, var(--moss-text) 16%, transparent), transparent 72%);
   }
   .trail {
     fill: none;
-    stroke: #ffffff;
+    stroke: var(--trail-done);
     stroke-width: 3.5;
     stroke-linecap: round;
     stroke-dasharray: 3 13;
   }
   .trail--ghost {
-    stroke-opacity: 0.28;
+    stroke-opacity: 0.34;
   }
   .trail-leg {
     fill: none;
     stroke: var(--trail-done);
-    stroke-width: 4;
+    stroke-width: 4.2;
     stroke-linecap: round;
     stroke-dasharray: 100;
+    filter: drop-shadow(0 0 6px var(--trail-glow));
   }
   .star-shimmer {
     animation: shimmer 5.5s ease-in-out infinite alternate;
@@ -661,7 +666,7 @@ html[data-theme="light"] {
   .nav-pill {
     border: 1px solid color-mix(in srgb, var(--cream) 14%, transparent);
     background: var(--surface);
-    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--nav-shadow);
   }
   .nav-link {
     border-radius: 999px;

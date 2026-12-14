@@ -392,7 +392,7 @@ export default function RouteAscent({ camps }) {
               </button>
             ))}
             <span data-pointer aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-[18px] w-3">
-              <span className="absolute bottom-0 left-0 h-px w-3 translate-y-1/2 bg-cream" />
+              <span className="absolute bottom-0 left-0 h-[2px] w-3 translate-y-1/2 bg-ochre" />
             </span>
           </nav>
 
@@ -422,7 +422,7 @@ export default function RouteAscent({ camps }) {
           </div>
 
           <p data-hint className="eyebrow absolute bottom-7 left-1/2 -translate-x-1/2">
-            {t.route.hint} ↓
+            {t.route.hint} <span className="text-ochre">↓</span>
           </p>
 
           {/* Camp cards: one at a time, crisp CSS transition */}
