@@ -8,7 +8,7 @@ export default function SectionHead({ eyebrow, title, lead, id, size = 'lg' }) {
   return (
     <div data-group className="max-w-3xl">
       {eyebrow && (
-        <p data-reveal className="eyebrow">
+        <p data-reveal className="eyebrow text-ochre">
           {eyebrow}
         </p>
       )}

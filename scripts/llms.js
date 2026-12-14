@@ -6,7 +6,8 @@
 import { about, awards, camps, cv, focus, fullName, gear, languages, person } from '../src/data/portfolio.js'
 
 const es = (v) => (v && typeof v === 'object' && !Array.isArray(v) && 'es' in v ? v.es : v)
-const list = (items) => items.map((item) => `- ${item}`).join('\n')
+const list = (items) =>
+  items.map((item) => `- ${typeof item === 'string' ? item : `${item.lead}: ${item.text}`}`).join('\n')
 
 function siteUrl() {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '')
@@ -74,7 +75,7 @@ export function llmsFullTxt() {
     .map((e) => {
       const head = `### ${es(e.title)} — ${es(e.subtitle)}${e.tools ? ` (${es(e.tools)})` : ''}`
       const meta = `- ${es(e.when)}${e.repo ? ` · ${e.repo}` : ''}`
-      const bullets = e.bullets ? `\n${list(es(e.bullets))}` : ''
+      const bullets = e.bullets ? `\n${list(es(e.bullets))}` : e.summary ? `\n- ${es(e.summary)}` : ''
       return `${head}\n\n${meta}${bullets}`
     })
     .join('\n\n')

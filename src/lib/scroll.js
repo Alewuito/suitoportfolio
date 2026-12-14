@@ -1,28 +1,39 @@
-import Lenis from 'lenis'
-import { gsap, ScrollTrigger } from './gsap'
+// Lightweight native scrolling helper with clean bypass over pinned sections
+// when jumping directly back to top ("Inicio" / "Volver arriba").
+let bypassingRoute = false
 
-let lenis = null
+export const isBypassingRoute = () => bypassingRoute
 
-export function startLenis() {
-  lenis = new Lenis({ lerp: 0.085, smoothWheel: true })
-  lenis.on('scroll', ScrollTrigger.update)
-  const raf = (time) => lenis.raf(time * 1000)
-  gsap.ticker.add(raf)
-  gsap.ticker.lagSmoothing(0)
-  return () => {
-    gsap.ticker.remove(raf)
-    lenis.destroy()
-    lenis = null
+export function scrollToTarget(target, { offset = 0 } = {}) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let top = 0
+  if (typeof target === 'number') {
+    top = target
+  } else {
+    const el = typeof target === 'string' ? document.querySelector(target) : target
+    top = el ? el.getBoundingClientRect().top + window.scrollY : 0
   }
-}
+  const dest = Math.max(0, top + offset)
 
-// target: a scroll position in px, a selector or an element.
-export function scrollToTarget(target, { offset = 0, duration = 1.4 } = {}) {
-  if (lenis) {
-    lenis.scrollTo(target, { offset, duration, easing: (t) => 1 - Math.pow(2, -10 * t) })
-    return
+  // If jumping all the way to the top from below #ruta, skip past the pinned
+  // ascent first so the browser doesn't have to crawl 2,100px backwards.
+  if (dest === 0 && !reduce) {
+    const ruta = document.getElementById('ruta')
+    if (ruta) {
+      const rutaTop = ruta.getBoundingClientRect().top + window.scrollY
+      if (window.scrollY > rutaTop + window.innerHeight) {
+        bypassingRoute = true
+        window.scrollTo({ top: rutaTop, behavior: 'instant' })
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          setTimeout(() => {
+            bypassingRoute = false
+          }, 700)
+        })
+        return
+      }
+    }
   }
-  const el = typeof target === 'string' ? document.querySelector(target) : target
-  const top = typeof target === 'number' ? target : el ? el.getBoundingClientRect().top + window.scrollY : 0
-  window.scrollTo(0, top + offset)
+
+  window.scrollTo({ top: dest, behavior: reduce ? 'auto' : 'smooth' })
 }

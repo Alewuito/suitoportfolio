@@ -1,169 +1,172 @@
-import { useRef, useState } from 'react'
-import { cv } from '../data/portfolio'
-import { gsap, MOTION_OK } from '../lib/gsap'
+import { useMemo, useRef, useState } from 'react'
+import { awards, cv, languages } from '../data/portfolio'
 import { useLang } from '../lib/i18n'
-import { revealOnScroll } from '../lib/reveal'
-import { useMotion } from '../hooks/useMotion'
+import { useReveal } from '../hooks/useReveal'
 import { AreaTags } from './Camp'
-import { ArrowUpRight } from './icons'
+import { ArrowUpRight, Check } from './icons'
 import SectionHead from './SectionHead'
 
-// One waypoint of the CV trail. On mobile its bullet points fold behind a toggle.
-function Entry({ entry, index }) {
+function Entry({ entry }) {
   const { t, pick } = useLang()
-  const [open, setOpen] = useState(false)
-  const bulletsId = `cv-entry-${index}`
-  const bullets = entry.bullets ? pick(entry.bullets) : []
+
   return (
-    <li data-group className="relative">
-      <div data-reveal className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          data-waypoint
-          className="block h-[13px] w-[13px] flex-none rounded-full border-2 border-moss bg-frame"
-        />
+    <li className="card-frame flex flex-col p-5 sm:p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ochre" />
         <span className="eyebrow tabular-nums text-cream">{pick(entry.when)}</span>
-        <span aria-hidden="true" className="h-px flex-1 border-t border-dashed border-cream/20" />
+        <span aria-hidden="true" className="text-cream/30">·</span>
+        <span className="eyebrow text-ochre">{t.cv.types[entry.type]}</span>
+        {entry.badge && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-ochre/60 bg-moss/15 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-ochre">
+            {entry.verified && <Check className="h-3 w-3" />}
+            {pick(entry.badge)}
+          </span>
+        )}
       </div>
-      <div className="pl-[25px]">
-        <div data-reveal className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="eyebrow">{t.cv.types[entry.type]}</span>
+
+      <h4 className="mt-2.5 text-[17px] font-bold leading-snug tracking-[-0.01em] text-cream">
+        {pick(entry.title)}
+      </h4>
+
+      <p className="mt-0.5 text-[13.5px] text-cream/70">
+        {pick(entry.subtitle)}
+        {entry.tools && <span className="text-cream/45"> · {pick(entry.tools)}</span>}
+      </p>
+
+      {entry.summary && (
+        <p className="mt-3 pb-4 text-[14px] leading-relaxed text-cream-dim">{pick(entry.summary)}</p>
+      )}
+
+      {(entry.areas?.length > 0 || entry.repo) && (
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-cream/10 pt-3.5">
           <AreaTags ids={entry.areas} />
-        </div>
-        <h4 data-reveal className="mt-2 t-2 font-bold leading-tight tracking-[-0.015em] text-cream">
-          {pick(entry.title)}
-        </h4>
-        <p data-reveal className="mt-1 text-[15px] text-cream/80">
-          {pick(entry.subtitle)}
-          {entry.tools && <span className="text-cream/55"> · {pick(entry.tools)}</span>}
-        </p>
-        {entry.repo && (
-          <a
-            data-reveal
-            href={entry.repo}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-moss underline-offset-4 hover:underline"
-          >
-            {t.route.repo}
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-        )}
-        {bullets.length > 0 && (
-          <>
-            <ul id={bulletsId} className={`mt-3 space-y-2 ${open ? '' : 'max-md:hidden'}`}>
-              {bullets.map((line) => (
-                <li key={line} data-reveal className="flex gap-3 text-[14.5px] leading-relaxed">
-                  <span aria-hidden="true" className="mt-[0.7em] h-px w-3 flex-none bg-cream/40" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              aria-expanded={open}
-              aria-controls={bulletsId}
-              className="mt-2 block text-[13px] font-medium text-moss underline-offset-4 hover:underline md:hidden"
+          {entry.repo && (
+            <a
+              href={entry.repo}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="ml-auto inline-flex items-center gap-1 text-[12.5px] font-medium text-ochre underline-offset-4 hover:underline"
             >
-              {open ? t.cv.hide : t.cv.show}
-            </button>
-          </>
-        )}
-      </div>
+              {t.route.repo}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      )}
     </li>
   )
 }
 
-// The CV in the site's own style: education and skills side by side, then every
-// project, competition and course as waypoints on a trail, newest first.
+const FILTER_KEYS = ['all', 'competition', 'project', 'course']
+
+// Compact, filterable CV: Education + Languages alongside Hackathon Awards,
+// followed by a filterable timeline of all 9 competitions, projects and certs.
 export default function CV() {
   const { t, pick } = useLang()
   const root = useRef(null)
-  const { education, entries, skills } = cv
+  const [filter, setFilter] = useState('all')
+  const { education, entries } = cv
 
-  useMotion(
-    (mm) => {
-      mm.add(MOTION_OK, () => {
-        revealOnScroll(root.current)
-        gsap.utils.toArray('[data-waypoint]', root.current).forEach((dot) => {
-          gsap.from(dot, {
-            scale: 0,
-            duration: 0.7,
-            ease: 'back.out(3)',
-            scrollTrigger: { trigger: dot, start: 'top 85%', once: true },
-          })
-        })
-      })
-    },
-    root,
+  useReveal(root)
+
+  const counts = useMemo(
+    () => ({
+      all: entries.length,
+      competition: entries.filter((e) => e.type === 'competition').length,
+      project: entries.filter((e) => e.type === 'project').length,
+      course: entries.filter((e) => e.type === 'course').length,
+    }),
+    [entries],
   )
+
+  const visibleEntries = filter === 'all' ? entries : entries.filter((e) => e.type === filter)
 
   return (
     <section ref={root} id="cv" aria-labelledby="cv-title" className="section">
       <SectionHead eyebrow={t.cv.eyebrow} title={t.cv.title} lead={t.cv.lead} id="cv-title" />
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
-        <article data-group className="card-frame p-6 sm:p-7">
-          <h3 data-reveal className="eyebrow">
-            {t.cv.education}
-          </h3>
-          <p data-reveal className="mt-4 t-2 font-medium leading-tight text-cream">
-            {pick(education.title)}
+      {/* Top overview: Education + Languages on the left, Hackathon Awards on the right */}
+      <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <article data-group className="card-frame flex flex-col p-6">
+          <h3 className="eyebrow">{t.cv.education}</h3>
+          <p className="heading-accent mt-3 t-2 font-semibold leading-tight">{pick(education.title)}</p>
+          <p className="mt-1.5 text-sm text-cream/70">
+            {pick(education.place)} · <span className="tabular-nums">{pick(education.when)}</span>
           </p>
-          <p data-reveal className="mt-2 text-sm text-cream/70">
-            {pick(education.place)}
-          </p>
-          <p data-reveal className="eyebrow mt-3 tabular-nums">
-            {pick(education.when)}
-          </p>
-          <h4 data-reveal className="eyebrow mt-6">
-            {t.cv.concentration}
-          </h4>
-          <ul className="mt-3 flex flex-wrap gap-2">
+
+          <ul className="mt-4 flex flex-wrap gap-1.5">
             {pick(education.concentration).map((item) => (
-              <li key={item} data-chip className="chip">
+              <li key={item} className="chip">
                 {item}
               </li>
             ))}
           </ul>
-        </article>
 
-        <article data-group className="card-frame flex flex-col p-6 sm:p-7">
-          <h3 data-reveal className="eyebrow">
-            {t.cv.skills}
-          </h3>
-          {skills.map((group) => (
-            <div key={pick(group.label)} className="mt-5">
-              <h4 data-reveal className="text-sm font-medium text-cream">
-                {pick(group.label)}
-              </h4>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <li key={item} data-chip className="chip">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div data-reveal className="mt-auto border-t border-cream/12 pt-5">
-            <h4 className="eyebrow flex items-center gap-2">
-              <span aria-hidden="true" className="relative flex h-2 w-2">
+          <div className="mt-5 border-t border-cream/10 pt-4">
+            <p className="flex items-start gap-2.5 text-[14px] leading-relaxed text-cream-dim">
+              <span aria-hidden="true" className="relative mt-2 flex h-2 w-2 flex-none">
                 <span className="absolute inset-0 animate-ping rounded-full bg-moss opacity-60 motion-reduce:animate-none" />
                 <span className="relative h-2 w-2 rounded-full bg-moss" />
               </span>
-              {t.cv.availability}
-            </h4>
-            <p className="mt-3 text-[15px] leading-relaxed">{pick(education.availability)}</p>
+              <span>{pick(education.availability)}</span>
+            </p>
           </div>
+
+          <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-cream/10 pt-4">
+            {languages.map((lang) => (
+              <div key={pick(lang.name)}>
+                <dt className="text-[13px] font-semibold text-cream">{pick(lang.name)}</dt>
+                <dd className="mt-0.5 text-[12px] text-cream/65">{pick(lang.level)}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        <article data-group id="premios" className="card-frame flex flex-col p-6">
+          <h3 className="eyebrow">{t.awards.title}</h3>
+          <ul className="mt-4 flex flex-1 flex-col justify-between gap-3">
+            {awards.map((award) => (
+              <li
+                key={award.title}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-cream/10 bg-surface-sub px-4 py-3.5"
+              >
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold leading-snug text-cream">{award.title}</p>
+                  <p className="mt-0.5 text-[13px] text-cream/65">
+                    {pick(award.detail)} · <span className="tabular-nums">{pick(award.when)}</span>
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full border border-ochre/60 bg-moss/15 px-3 py-1 text-[12px] font-bold tracking-wide text-ochre tabular-nums">
+                  {pick(award.rank)}
+                </span>
+              </li>
+            ))}
+          </ul>
         </article>
       </div>
 
-      <h3 className="eyebrow mt-14">{t.cv.timeline}</h3>
-      <ol className="mt-7 grid gap-x-14 gap-y-9 lg:grid-cols-2">
-        {entries.map((entry, i) => (
-          <Entry key={i} entry={entry} index={i} />
+      {/* Filterable timeline of all 9 competitions, projects and certifications */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="eyebrow">{t.cv.timeline}</h3>
+        <div role="group" aria-label={t.cv.filterLabel} className="flex flex-wrap gap-1.5">
+          {FILTER_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              aria-pressed={filter === key}
+              className="chip chip--btn"
+            >
+              {key === 'all' ? t.cv.all : t.cv.types[key]}
+              <span className="opacity-60 tabular-nums">{counts[key]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ol className="mt-5 grid gap-4 md:grid-cols-2">
+        {visibleEntries.map((entry, i) => (
+          <Entry key={`${entry.title?.es ?? entry.title}-${i}`} entry={entry} index={i} />
         ))}
       </ol>
     </section>

@@ -22,7 +22,7 @@ function rng(seed) {
 }
 
 // x of the left ridge at a given height: the trail climbs just inside it.
-const flankX = (y) => lerp(PEAK.x, FOOT.x, (y - PEAK.y) / (FOOT.y - PEAK.y))
+export const flankX = (y) => lerp(PEAK.x, FOOT.x, (y - PEAK.y) / (FOOT.y - PEAK.y))
 
 const toPath = (pts) => 'M' + pts.map((p) => `${r(p[0])} ${r(p[1])}`).join('L') + 'Z'
 

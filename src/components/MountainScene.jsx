@@ -1,12 +1,9 @@
 import { formatAlt } from '../lib/altitude'
 import { useLang } from '../lib/i18n'
-import { BACK_PEAKS, COULOIRS, LIGHT_FACE, MOUNTAIN, PEAK, RIM_LIGHT, STRATA, WORLD } from '../lib/trail'
+import { BACK_PEAKS, COULOIRS, flankX, LIGHT_FACE, MOUNTAIN, PEAK, RIM_LIGHT, STRATA, WORLD } from '../lib/trail'
 
-const CREAM = '#f0e8d6'
-const MOSS = '#a3bb8c'
-const OCHRE = '#dcc078'
-
-// The camera plane: main mountain, dashed trail, camp waypoints, flags and climber.
+// The camera plane: main mountain, dashed ghost trail, directly stroked green
+// progress legs, camp waypoints, flags & climber — fully reactive to Light/Dark mode.
 export default function MountainScene({ route, camps }) {
   const { lang, pick } = useLang()
   const { points, legs, trail } = route
@@ -21,71 +18,85 @@ export default function MountainScene({ route, camps }) {
     >
       <defs>
         <linearGradient id="mountain-fill" gradientUnits="userSpaceOnUse" {...RIM_LIGHT}>
-          <stop offset="0" stopColor="#3a342d" />
-          <stop offset="0.1" stopColor="#27231f" />
-          <stop offset="0.42" stopColor="#171513" />
-          <stop offset="1" stopColor="#0c0b0a" />
+          <stop offset="0" style={{ stopColor: 'var(--peak-rim)' }} />
+          <stop offset="0.12" style={{ stopColor: 'var(--peak-top)' }} />
+          <stop offset="0.45" style={{ stopColor: 'var(--peak-mid)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--peak-bot)' }} />
         </linearGradient>
         <radialGradient id="bank-fill">
-          <stop offset="0" stopColor={CREAM} stopOpacity="0.4" />
-          <stop offset="0.55" stopColor={CREAM} stopOpacity="0.16" />
-          <stop offset="1" stopColor={CREAM} stopOpacity="0" />
+          <stop offset="0" style={{ stopColor: 'var(--snow)' }} stopOpacity="0.4" />
+          <stop offset="0.55" style={{ stopColor: 'var(--snow)' }} stopOpacity="0.16" />
+          <stop offset="1" style={{ stopColor: 'var(--snow)' }} stopOpacity="0" />
         </radialGradient>
-        {/* DrawSVG reveals the dashed trail through this mask, leg by leg. */}
-        <mask id="trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={WORLD.w} height={WORLD.h}>
-          {legs.map((d, i) => (
-            <path key={i} data-leg d={d} fill="none" stroke="#fff" strokeWidth="18" strokeLinecap="round" />
-          ))}
-        </mask>
       </defs>
 
       {BACK_PEAKS.map((d, i) => (
-        <path key={i} d={d} fill="#1b1815" />
+        <path key={i} d={d} fill="var(--ridge-mid)" />
       ))}
-      <path d={MOUNTAIN} fill="url(#mountain-fill)" stroke={CREAM} strokeOpacity="0.3" strokeWidth="1.5" />
-      <path d={LIGHT_FACE} fill={CREAM} fillOpacity="0.03" />
+      <path d={MOUNTAIN} fill="url(#mountain-fill)" stroke="var(--peak-stroke)" strokeWidth="1.6" />
+      <path d={LIGHT_FACE} fill="#ffffff" fillOpacity="0.05" />
       {STRATA.map((d, i) => (
         <path
           key={i}
           d={d}
           fill="none"
-          stroke={CREAM}
-          strokeOpacity={0.085 - i * 0.015}
+          stroke="#ffffff"
+          strokeOpacity={0.09 - i * 0.015}
           strokeWidth="2"
           strokeDasharray="150 46 34 80 220 60"
           strokeLinejoin="round"
         />
       ))}
       {COULOIRS.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={CREAM} strokeOpacity="0.07" strokeWidth="2" strokeLinejoin="round" />
+        <path key={i} d={d} fill="none" stroke="#ffffff" strokeOpacity="0.075" strokeWidth="2" strokeLinejoin="round" />
       ))}
 
+      {/* Dashed route ahead + direct stroke-dashoffset green legs as climber ascends */}
       <path d={trail} className="trail trail--ghost" />
-      <g mask="url(#trail-mask)">
-        <path d={trail} className="trail" />
-      </g>
+      {legs.map((d, i) => (
+        <path key={i} data-leg d={d} pathLength="100" strokeDashoffset="100" className="trail-leg" />
+      ))}
 
       {points.map((p, i) => {
-        const pole = i === last ? 78 : 50
-        const fly = i === last ? 40 : 26
+        const isSummit = i === last
+        const pole = isSummit ? 78 : 50
+        const fly = isSummit ? 40 : 26
+        // Anchor every camp label in clean open sky just outside the left ridge,
+        // linked to its waypoint by a crisp hairline callout so zoomed-out labels never clash.
+        const labelX = Math.round(flankX(p.y) - 26)
         return (
           <g key={camps[i].id}>
-            <circle cx={p.x} cy={p.y} r="7" fill="#08080a" stroke={MOSS} strokeOpacity="0.85" strokeWidth="2" />
-            <text x={p.x - 22} y={p.y + 5} textAnchor="end" className="camp-label">
+            <line
+              x1={labelX + 14}
+              y1={p.y}
+              x2={p.x - 13}
+              y2={p.y}
+              stroke="var(--cream)"
+              strokeOpacity="0.28"
+              strokeWidth="1.5"
+              strokeDasharray="3 5"
+            />
+            <circle cx={p.x} cy={p.y} r="7.5" fill="var(--peak-bot)" stroke="var(--trail-done)" strokeWidth="2.2" />
+            <text
+              x={labelX}
+              y={p.y + 6}
+              textAnchor="end"
+              className={isSummit ? 'camp-label camp-label--summit' : 'camp-label'}
+            >
               {pick(camps[i].camp)} · {formatAlt(camps[i].altitude, lang)} m
             </text>
             <g data-flag>
-              <path d={`M${p.x} ${p.y}V${p.y - pole}`} stroke={CREAM} strokeWidth="3" strokeLinecap="round" />
+              <path d={`M${p.x} ${p.y}V${p.y - pole}`} stroke="var(--cream)" strokeWidth="3" strokeLinecap="round" />
               <path
                 d={`M${p.x} ${p.y - pole}L${p.x + fly} ${p.y - pole + fly * 0.34}L${p.x} ${p.y - pole + fly * 0.68}Z`}
-                fill={i === last ? OCHRE : CREAM}
+                fill={isSummit ? 'var(--moss)' : 'var(--cream)'}
               />
             </g>
           </g>
         )
       })}
 
-      {/* Cloud bank that hides the summit until the climber gets there. */}
+      {/* Cloud bank that parts dramatically at the summit */}
       <g data-bank="left">
         <ellipse cx={PEAK.x - 330} cy={PEAK.y + 70} rx="330" ry="120" fill="url(#bank-fill)" />
         <ellipse cx={PEAK.x - 150} cy={PEAK.y + 10} rx="240" ry="120" fill="url(#bank-fill)" />
@@ -98,8 +109,8 @@ export default function MountainScene({ route, camps }) {
       </g>
 
       <g data-climber>
-        <circle r="8" className="climber-pulse" />
-        <circle r="8" fill={CREAM} />
+        <circle r="8.5" className="climber-pulse" />
+        <circle r="8.5" fill="#ffffff" stroke="var(--trail-done)" strokeWidth="2.5" />
       </g>
     </svg>
   )

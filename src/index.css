@@ -1,36 +1,106 @@
 @import "tailwindcss";
 
-@theme {
-  --color-frame: #08080a;
-  --color-cream: #f0e8d6;
-  --color-cream-dim: #d6cdb9;
-  --color-ink: #100f0d;
-  --color-moss: #a3bb8c;
-  --color-ochre: #dcc078;
+@theme inline {
+  --color-frame: var(--frame);
+  --color-surface: var(--surface);
+  --color-surface-sub: var(--surface-sub);
+  --color-cream: var(--cream);
+  --color-cream-dim: var(--cream-dim);
+  --color-ink: var(--ink);
+  --color-moss: var(--moss);
+  --color-ochre: var(--moss-text);
   --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* The pinned, scrubbed ascent: wide screens with motion allowed. */
 @custom-variant cine (@media (min-width: 1024px) and (prefers-reduced-motion: no-preference));
 
+/* ---------- Dark Mode: Soft Matte Charcoal + Crisp White + Visible Galicia Green Accents ---------- */
 :root {
-  --frame: #08080a;
-  --cream: #f0e8d6;
-  --cream-dim: #d6cdb9;
-  --ink: #100f0d;
-  /* Accents, used sparingly: moss for focus areas and progress, ochre for summits and highlights. */
-  --moss: #a3bb8c;
-  --ochre: #dcc078;
+  --frame: #121214;
+  --surface: #19191d;
+  --surface-sub: #141418;
+  --cream: #ecece8;
+  --cream-dim: #a8a8b0;
+  --ink: #121214;
+  /* Soft, soothing Galicia forest green (pure ~126° leaf hue, calm saturation — zero neon/cyan). */
+  --moss: #2d6e35;
+  --moss-text: #519659;
+  --moss-deep: #215427;
+  --heading: #ecece8;
+  --wordmark: #f0f0ec;
+
+  /* Pure neutral matte charcoal & graphite mountain (zero green wash in backgrounds) */
+  --sky-top: #0f0f12;
+  --sky-mid: #16161a;
+  --sky-bot: #24242a;
+  --ridge-far: #222228;
+  --ridge-mid: #1b1b20;
+  --ridge-near: #151519;
+  --ridge-fore: #101013;
+  --peak-top: #2f2f36;
+  --peak-mid: #202026;
+  --peak-bot: #151519;
+  --peak-rim: #42424c;
+  --peak-stroke: rgba(236, 236, 232, 0.24);
+  --snow: #ecece8;
+  --trail-done: #e8e8e4;
+  --star-opacity: 0.85;
+  --cloud-rgb: 224, 224, 228;
+  --scrim-rgb: 18, 18, 20;
+  --grade-top: rgba(15, 15, 18, 0.24);
+  --grade-mid: rgba(15, 15, 18, 0.28);
+  --grade-bot: rgba(15, 15, 18, 0.62);
+  --card-shadow: 0 10px 30px -16px rgba(0, 0, 0, 0.55);
+
   --mat: 7px;
   --radius: 20px;
   --expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Type scale: major third (1.25) from 16px, fluid between phone and desktop. */
-  --step-1: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
-  --step-2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5625rem);
-  --step-3: clamp(1.5rem, 1.25rem + 1vw, 1.95rem);
-  --step-4: clamp(1.8rem, 1.4rem + 1.7vw, 2.45rem);
-  --step-5: clamp(2.2rem, 1.55rem + 2.8vw, 3.8rem);
-  --step-6: clamp(2.6rem, 1.6rem + 4.4vw, 5.6rem);
+  --step-1: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --step-2: clamp(1.2rem, 1.08rem + 0.5vw, 1.48rem);
+  --step-3: clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem);
+  --step-4: clamp(1.7rem, 1.35rem + 1.5vw, 2.3rem);
+  --step-5: clamp(2.1rem, 1.5rem + 2.5vw, 3.4rem);
+  --step-6: clamp(2.5rem, 1.55rem + 4vw, 5rem);
+}
+
+/* ---------- Light Mode: Matte Stone + Paper + Verde Galicia (#146D1B / #0A690D) ---------- */
+html[data-theme="light"] {
+  --frame: #e7e9e4;
+  --surface: #f3f4f0;
+  --surface-sub: #eaede7;
+  --cream: #1a1f1a;
+  --cream-dim: #4c544c;
+  --ink: #f3f4f0;
+  --moss: #296b30;
+  --moss-text: #225e29;
+  --moss-deep: #194b1f;
+  --heading: #225e29;
+  --wordmark: #225e29;
+
+  /* Warm morning mist & basalt rock — harmonizes naturally with pure Galicia leaf green */
+  --sky-top: #dfe3dc;
+  --sky-mid: #d3d9cf;
+  --sky-bot: #c1cabd;
+  --ridge-far: #b4beb0;
+  --ridge-mid: #98a693;
+  --ridge-near: #7a8a76;
+  --ridge-fore: #d8ddd5;
+  --peak-top: #464e44;
+  --peak-mid: #323931;
+  --peak-bot: #212620;
+  --peak-rim: #5d675b;
+  --peak-stroke: rgba(26, 31, 26, 0.24);
+  --snow: #f3f4f0;
+  --trail-done: #e5ece4;
+  --star-opacity: 0;
+  --cloud-rgb: 246, 248, 244;
+  --scrim-rgb: 231, 233, 228;
+  --grade-top: rgba(223, 227, 220, 0.18);
+  --grade-mid: rgba(223, 227, 220, 0.14);
+  --grade-bot: rgba(223, 227, 220, 0.45);
+  --card-shadow: 0 6px 24px -10px rgba(26, 31, 26, 0.14), 0 1px 2px rgba(26, 31, 26, 0.06);
 }
 
 @layer base {
@@ -48,16 +118,17 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
   h1, h2, h3 {
     color: var(--cream);
   }
   ::selection {
-    background: var(--cream);
-    color: var(--ink);
+    background: var(--moss);
+    color: #f2f4ef;
   }
   :focus-visible {
-    outline: 2px solid var(--cream);
+    outline: 2px solid var(--moss-text);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -69,29 +140,25 @@
   }
 }
 
-/* ---------- Film grade (Ous) ---------- */
-
-.grain { position:absolute; inset:0; pointer-events:none; opacity:.16; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size:200px 200px; animation:grain .6s steps(2) infinite; }
-@keyframes grain { 0%{transform:translate(0,0)} 50%{transform:translate(-6px,4px)} 100%{transform:translate(4px,-3px)} }
-.grade { position:absolute; inset:0; pointer-events:none; background: radial-gradient(120% 90% at 78% 30%, rgba(0,0,0,0) 35%, rgba(6,5,4,.35) 100%), linear-gradient(180deg, rgba(6,5,4,.30) 0%, rgba(6,5,4,0) 22%, rgba(6,5,4,0) 55%, rgba(6,5,4,.62) 100%); }
-@media (prefers-reduced-motion: reduce) { .grain { animation:none; } }
+/* ---------- Lightweight atmospheric vignette ---------- */
+.grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 78% 30%, rgba(0, 0, 0, 0) 35%, var(--grade-mid) 100%),
+    linear-gradient(180deg, var(--grade-top) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 56%, var(--grade-bot) 100%);
+}
 
 @layer components {
-  /* The mat: a fixed frame so the whole page reads like a held film still. */
   .viewport-frame {
     position: fixed;
     inset: var(--mat);
     z-index: 50;
     border-radius: var(--radius);
-    box-shadow: 0 0 0 40px var(--frame);
+    box-shadow: 0 0 0 14px var(--frame);
     pointer-events: none;
-  }
-  .grain-fixed {
-    position: fixed;
-    inset: -8px;
-    z-index: 45;
-    pointer-events: none;
-    overflow: hidden;
+    contain: strict;
   }
 
   .skip-link {
@@ -111,22 +178,53 @@
     translate: -50% 3.5rem;
   }
 
+  /* ---------- Lightweight staggered CSS scroll reveal ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-group] {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.55s var(--expo) var(--stagger, 0ms), transform 0.65s var(--expo) var(--stagger, 0ms);
+    }
+    [data-group][data-shown="true"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
   /* ---------- Type ---------- */
   .wordmark {
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
     line-height: 0.82;
-    font-size: clamp(5.5rem, 24vw, 20rem);
-    color: var(--cream);
+    font-size: clamp(5rem, 16.5vw, 14.5rem);
+    color: var(--wordmark);
+  }
+  /* Soft morning/dusk ground mist at the base of the Hero peak so huge Suito reads 100% clearly */
+  .hero-mist {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 46%;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--frame) 0%,
+      color-mix(in srgb, var(--frame) 90%, transparent) 32%,
+      color-mix(in srgb, var(--frame) 55%, transparent) 62%,
+      transparent 100%
+    );
   }
   .display {
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 0.82;
-    color: var(--cream);
+    line-height: 0.88;
+    color: var(--heading);
+  }
+  .heading-accent {
+    color: var(--heading);
   }
   .display--wrap {
-    line-height: 1;
+    line-height: 1.02;
     text-wrap: balance;
   }
   .t-1 { font-size: var(--step-1); }
@@ -135,49 +233,47 @@
   .t-4 { font-size: var(--step-4); }
   .t-5 { font-size: var(--step-5); }
   .t-6 { font-size: var(--step-6); }
-  /* Long words (e.g. "Ciberseguridad") wrap inside their card instead of spilling out. */
+
   .card-frame :is(h3, h4, p, dd, li) {
     overflow-wrap: break-word;
-    hyphens: auto;
     min-width: 0;
   }
   .eyebrow {
     font-size: 0.6875rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--cream) 62%, transparent);
-  }
-  /* SplitText masks: give glyphs room so tight leading doesn't clip them. */
-  .sw-mask {
-    padding: 0.14em 0.07em 0.2em;
-    margin: -0.14em -0.07em -0.2em;
+    color: color-mix(in srgb, var(--cream) 58%, transparent);
   }
 
   .section {
     position: relative;
-    padding: clamp(3.75rem, 8vw, 7.5rem) clamp(1.5rem, 5vw, 5rem);
+    padding: clamp(2.75rem, 6vw, 5.25rem) clamp(1.25rem, 4.5vw, 4.5rem);
   }
   .card-frame {
     border-radius: var(--radius);
-    border: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
-    background: color-mix(in srgb, #0a0a0c 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cream) 11%, transparent);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    box-shadow: var(--card-shadow);
   }
 
-  /* Soft scrim so the hero copy stays legible over bright footage. */
+  /* Crisp frosted paper/slate card on hero copy */
   .hero-copy {
     position: relative;
+    border-radius: var(--radius);
+    padding: 1.3rem 1.4rem;
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
+    box-shadow: var(--card-shadow);
   }
-  .hero-copy::before {
-    content: "";
-    position: absolute;
-    inset: -3.5rem -5rem;
-    z-index: -1;
-    background: radial-gradient(closest-side, rgba(6, 5, 4, 0.72), rgba(6, 5, 4, 0.5) 55%, rgba(6, 5, 4, 0));
-    pointer-events: none;
+  @media (min-width: 1024px) {
+    .hero-copy {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
   }
 
-  /* ---------- Pill CTA (Ous) ---------- */
+  /* ---------- Pill CTA (crafted with deep pine accent detail) ---------- */
   .pill {
     display: inline-flex;
     align-items: center;
@@ -191,6 +287,14 @@
     line-height: 1;
     white-space: nowrap;
     border: 1px solid transparent;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  html[data-theme="light"] .pill:not(.pill--ghost) {
+    background: var(--moss);
+    color: #f2f4ef;
+  }
+  html[data-theme="light"] .pill:not(.pill--ghost):hover {
+    background: var(--moss-deep);
   }
   .pill-arrow {
     display: grid;
@@ -201,7 +305,11 @@
     border-radius: 999px;
     background: var(--ink);
     color: var(--cream);
-    transition: transform 0.6s var(--expo);
+    transition: transform 0.45s var(--expo), background-color 0.3s ease, color 0.3s ease;
+  }
+  html[data-theme="light"] .pill:not(.pill--ghost) .pill-arrow {
+    background: #f2f4ef;
+    color: var(--moss-deep);
   }
   .pill-arrow svg {
     width: 0.95rem;
@@ -210,19 +318,50 @@
   .pill:hover .pill-arrow,
   .pill:focus-visible .pill-arrow {
     transform: rotate(45deg);
+    background: var(--moss);
+    color: #f2f4ef;
+  }
+  html[data-theme="light"] .pill:not(.pill--ghost):hover .pill-arrow,
+  html[data-theme="light"] .pill:not(.pill--ghost):focus-visible .pill-arrow {
+    background: #f2f4ef;
+    color: var(--moss-deep);
   }
   .pill--plain:hover .pill-arrow,
   .pill--plain:focus-visible .pill-arrow {
     transform: scale(1.08);
+    background: var(--moss);
+    color: #f2f4ef;
   }
   .pill--ghost {
     background: transparent;
     color: var(--cream);
-    border-color: color-mix(in srgb, var(--cream) 28%, transparent);
+    border-color: color-mix(in srgb, var(--cream) 24%, transparent);
+  }
+  .pill--ghost:hover,
+  .pill--ghost:focus-visible {
+    border-color: color-mix(in srgb, var(--moss-text) 65%, transparent);
   }
   .pill--ghost .pill-arrow {
     background: var(--cream);
     color: var(--ink);
+  }
+  /* Dedicated soft Galicia green CTA pill (e.g. "Ver código" in La ruta, email CTA in Contact) */
+  .pill--green {
+    background: var(--moss);
+    color: #f3f4f0;
+  }
+  .pill--green:hover,
+  .pill--green:focus-visible {
+    background: var(--moss-deep);
+  }
+  .pill--green .pill-arrow {
+    background: #f3f4f0;
+    color: var(--moss-deep);
+  }
+  .pill--green:hover .pill-arrow,
+  .pill--green:focus-visible .pill-arrow {
+    background: #f3f4f0;
+    color: var(--moss-deep);
   }
   .pill--sm {
     font-size: 0.8125rem;
@@ -244,16 +383,16 @@
     align-items: center;
     gap: 0.45rem;
     border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--cream) 18%, transparent);
-    padding: 0.32rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--cream) 16%, transparent);
+    background: color-mix(in srgb, var(--surface-sub) 60%, transparent);
+    padding: 0.3rem 0.72rem;
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
     color: var(--cream-dim);
   }
   .chip--btn {
-    background: transparent;
-    transition: background-color 0.35s var(--expo), color 0.35s var(--expo), border-color 0.35s var(--expo);
+    transition: background-color 0.22s var(--expo), color 0.22s var(--expo), border-color 0.22s var(--expo), opacity 0.22s ease;
   }
   .chip--btn:hover,
   .chip--btn:focus-visible,
@@ -262,21 +401,37 @@
     border-color: var(--cream);
     color: var(--ink);
   }
+  .chip--matched,
+  .chip--matched[aria-pressed="true"] {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--moss) 22%, var(--surface)), color-mix(in srgb, var(--moss-deep) 24%, var(--surface)));
+    border-color: var(--moss-text);
+    color: var(--cream);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--moss) 24%, transparent);
+  }
+  html[data-theme="light"] .chip--matched,
+  html[data-theme="light"] .chip--matched[aria-pressed="true"] {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--moss) 15%, var(--surface)), color-mix(in srgb, var(--moss) 8%, var(--surface)));
+    border-color: var(--moss);
+    color: var(--moss-deep);
+  }
+  .chip--matched .chip-dot {
+    background: var(--moss-text);
+  }
   .chip-dot {
     width: 5px;
     height: 5px;
     border-radius: 999px;
-    background: var(--moss);
-    opacity: 0.9;
+    background: var(--moss-text);
+    opacity: 0.95;
   }
-  /* Focus areas (IA, Blockchain, Ciberseguridad): filled so they read before tech chips. */
+  /* Crisp Galicia green border accent in both modes, clean surface fill */
   .area-tag {
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--moss) 13%, transparent);
-    border: 1px solid color-mix(in srgb, var(--moss) 45%, transparent);
-    padding: 0.28rem 0.7rem;
+    background: color-mix(in srgb, var(--moss) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--moss-text) 55%, transparent);
+    padding: 0.25rem 0.66rem;
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -284,13 +439,18 @@
     color: var(--cream);
     line-height: 1.2;
   }
+  html[data-theme="light"] .area-tag {
+    background: color-mix(in srgb, var(--moss) 10%, var(--surface));
+    border-color: color-mix(in srgb, var(--moss) 40%, transparent);
+    color: var(--moss-deep);
+  }
   .private-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     border-radius: 999px;
-    border: 1px dashed color-mix(in srgb, var(--ochre) 55%, transparent);
-    padding: 0.38rem 0.75rem;
+    border: 1px dashed color-mix(in srgb, var(--moss-text) 55%, transparent);
+    padding: 0.34rem 0.7rem;
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.06em;
@@ -299,7 +459,7 @@
   }
   .private-badge svg,
   .private-badge .soon {
-    color: var(--ochre);
+    color: var(--moss-text);
   }
   .repo-badge {
     display: inline-flex;
@@ -307,7 +467,7 @@
     gap: 0.4rem;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--cream) 20%, transparent);
-    padding: 0.38rem 0.75rem;
+    padding: 0.34rem 0.7rem;
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.06em;
@@ -315,14 +475,14 @@
     line-height: 1.2;
   }
   .repo-badge svg {
-    color: var(--moss);
+    color: var(--moss-text);
   }
   .grade-badge {
     display: inline-grid;
     place-items: center;
     min-width: 2.25rem;
     border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--cream) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cream) 30%, transparent);
     padding: 0.2rem 0.55rem;
     font-size: 0.6875rem;
     font-weight: 700;
@@ -333,128 +493,162 @@
   /* ---------- Route: pinned scene ---------- */
   .sky {
     background:
-      radial-gradient(80% 55% at 22% 78%, rgba(240, 232, 214, 0.1), rgba(240, 232, 214, 0) 70%),
-      linear-gradient(180deg, #09090c 0%, #131110 38%, #2c2721 100%);
+      radial-gradient(80% 55% at 22% 78%, rgba(255, 255, 255, 0.07), transparent 70%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bot) 100%);
   }
   .summit-glow {
-    background: radial-gradient(70% 55% at 62% 100%, rgba(240, 232, 214, 0.2), rgba(240, 232, 214, 0) 72%);
+    background: radial-gradient(70% 55% at 62% 100%, rgba(255, 255, 255, 0.12), transparent 72%);
   }
   .trail {
     fill: none;
-    stroke: var(--cream);
+    stroke: #ffffff;
     stroke-width: 3.5;
     stroke-linecap: round;
     stroke-dasharray: 3 13;
   }
   .trail--ghost {
-    stroke-opacity: 0.16;
+    stroke-opacity: 0.28;
+  }
+  .trail-leg {
+    fill: none;
+    stroke: var(--trail-done);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+  }
+  .star-shimmer {
+    animation: shimmer 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer {
+    from { opacity: 0.9; }
+    to { opacity: 0.4; }
   }
   .camp-label {
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     fill: var(--cream);
-    fill-opacity: 0.42;
+    fill-opacity: 0.85;
+  }
+  .camp-label--summit {
+    font-size: 19px;
+    fill: var(--moss-text);
+    fill-opacity: 1;
   }
   .climber-pulse {
-    fill: var(--moss);
+    fill: var(--moss-text);
     transform-box: fill-box;
     transform-origin: center;
-    animation: pulse 2.2s var(--expo) infinite;
+    animation: pulse 2.4s var(--expo) infinite;
   }
   @keyframes pulse {
     0% { transform: scale(1); opacity: 0.55; }
-    100% { transform: scale(3.6); opacity: 0; }
-  }
-  .star-twinkle {
-    animation: twinkle 3.4s ease-in-out infinite alternate;
-  }
-  @keyframes twinkle {
-    from { opacity: 1; }
-    to { opacity: 0.25; }
+    100% { transform: scale(3.2); opacity: 0; }
   }
   .cloud {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(240, 232, 214, 0.26), rgba(240, 232, 214, 0.12) 50%, rgba(240, 232, 214, 0) 100%);
-    animation: drift 24s ease-in-out infinite alternate;
-  }
-  @keyframes drift {
-    from { transform: translate3d(-4%, 0, 0); }
-    to { transform: translate3d(4%, 0, 0); }
+    background: radial-gradient(
+      closest-side,
+      rgba(var(--cloud-rgb), 0.25),
+      rgba(var(--cloud-rgb), 0.09) 52%,
+      rgba(var(--cloud-rgb), 0) 100%
+    );
+    pointer-events: none;
   }
   .ascent-card {
     pointer-events: none;
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+    transition: opacity 0.35s var(--expo), transform 0.45s var(--expo);
   }
   .ascent-card.is-active {
     pointer-events: auto;
-  }
-  .ascent-card.is-scrollable {
-    mask-image: linear-gradient(180deg, #000 calc(100% - 4.5rem), transparent);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
   .ascent-card .card-frame {
-    background: color-mix(in srgb, #0a0a0c 88%, transparent);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
   }
 
-  /* ---------- Route: stacked trail (mobile / reduced motion) ---------- */
-  .rail {
-    background-image: repeating-linear-gradient(180deg, var(--cream) 0 5px, transparent 5px 14px);
+  /* ---------- Mobile route card transition ---------- */
+  @keyframes campIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
-  .rail--ghost {
-    opacity: 0.2;
-  }
-  .trail-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background: var(--cream);
-  }
-  .trail-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--cream);
-    animation: pulse 2.2s var(--expo) infinite;
+  .camp-enter {
+    animation: campIn 0.32s var(--expo) both;
   }
 
-  /* ---------- Gear mini map ---------- */
+  /* ---------- Gear & mobile mini map ---------- */
   .mini-camp {
-    transition: opacity 0.45s var(--expo);
+    transition: opacity 0.3s var(--expo);
   }
   .mini-camp circle {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.6s var(--expo), fill-opacity 0.45s var(--expo);
+    transition: transform 0.38s var(--expo), fill-opacity 0.3s var(--expo), fill 0.25s var(--expo);
+  }
+  .mini-camp--interactive:hover .mini-dot,
+  .mini-camp--interactive:focus-visible .mini-dot {
+    fill: var(--moss-text);
+    transform: scale(1.7);
+  }
+  .mini-camp--interactive:hover .mini-ring,
+  .mini-camp--interactive:focus-visible .mini-ring {
+    fill: var(--moss-text);
+    fill-opacity: 0.2;
+    transform: scale(3.1);
+  }
+  .mini-camp--interactive:hover .mini-label,
+  .mini-camp--interactive:focus-visible .mini-label {
+    fill-opacity: 1;
   }
   .mini-route[data-filter="true"] .mini-camp:not([data-on="true"]) {
-    opacity: 0.22;
+    opacity: 0.28;
   }
   .mini-camp[data-on="true"] .mini-dot {
     transform: scale(1.9);
-  }
-  .mini-camp[data-on="true"] .mini-dot {
-    fill: var(--ochre);
+    fill: var(--moss-text);
   }
   .mini-camp[data-on="true"] .mini-ring {
-    fill: var(--ochre);
+    fill: var(--moss-text);
     transform: scale(3.4);
-    fill-opacity: 0.16;
+    fill-opacity: 0.22;
   }
   .mini-camp[data-state="done"] .mini-dot {
-    fill: var(--moss);
+    fill: var(--moss-text);
   }
   .mini-camp[data-state="here"] .mini-dot {
-    fill: var(--ochre);
-    transform: scale(1.5);
+    fill: var(--moss-text);
+    transform: scale(1.65);
+  }
+  .mini-camp[data-state="here"] .mini-ring {
+    fill: var(--moss-text);
+    transform: scale(3.2);
+    fill-opacity: 0.22;
   }
   .mini-camp[data-state="next"] {
-    opacity: 0.4;
+    opacity: 0.44;
   }
   .mini-climber {
-    transition: transform 0.8s var(--expo);
+    transition: transform 0.55s var(--expo);
+  }
+  .mini-label {
+    font-family: var(--font-sans);
+    font-size: 58px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    fill: var(--cream);
+    fill-opacity: 0.72;
   }
   .no-scrollbar {
     scrollbar-width: none;
@@ -462,81 +656,39 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  /* Phones and tablets: long lists of cards become a swipeable row of equal cards. */
-  @media (max-width: 1023.98px) {
-    .swipe {
-      /* positioned, so visually hidden (absolute) text inside stays clipped */
-      position: relative;
-      display: flex;
-      align-items: stretch;
-      gap: 1rem;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 1.5rem;
-      margin-inline: -1.5rem;
-      padding-inline: 1.5rem;
-      padding-bottom: 0.25rem;
-      scrollbar-width: none;
-    }
-    .swipe::-webkit-scrollbar {
-      display: none;
-    }
-    .swipe > * {
-      flex: 0 0 min(86%, 24rem);
-      scroll-snap-align: start;
-    }
-  }
-  @media (min-width: 640px) and (max-width: 1023.98px) {
-    .swipe {
-      scroll-padding-inline: clamp(1.5rem, 5vw, 5rem);
-      margin-inline: calc(-1 * clamp(1.5rem, 5vw, 5rem));
-      padding-inline: clamp(1.5rem, 5vw, 5rem);
-    }
-    .swipe > * {
-      flex-basis: min(46%, 24rem);
-    }
-  }
-  /* Floating quick-access nav. */
+
+  /* Clean solid matte floating nav (no translucent liquid-glass blur) with solid Galicia green active pill */
   .nav-pill {
-    border: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
-    background: color-mix(in srgb, #0a0a0c 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+    border: 1px solid color-mix(in srgb, var(--cream) 14%, transparent);
+    background: var(--surface);
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28);
   }
   .nav-link {
     border-radius: 999px;
     color: color-mix(in srgb, var(--cream) 72%, transparent);
-    transition: color 0.3s var(--expo), background-color 0.3s var(--expo);
+    transition: color 0.22s var(--expo), background-color 0.22s var(--expo);
   }
   .nav-link:hover {
     color: var(--cream);
   }
   .nav-link[aria-current="true"] {
-    color: var(--cream);
-    background: color-mix(in srgb, var(--cream) 12%, transparent);
-  }
-  .mini-label {
-    font-family: var(--font-sans);
-    font-size: 58px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    fill: var(--cream);
-    fill-opacity: 0.6;
+    background: var(--moss);
+    color: #f3f4f0;
   }
 
   /* ---------- Altimeter ---------- */
   @media (max-width: 1023.98px) {
     [data-altimeter] {
-      transition: opacity 0.4s var(--expo);
+      transition: opacity 0.35s var(--expo);
     }
     html:not([data-in-route]) [data-altimeter] {
       opacity: 0;
+      pointer-events: none;
     }
   }
   .altimeter {
     font-size: 0.6875rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.22em;
     font-variant-numeric: tabular-nums;
     color: var(--cream);
@@ -545,16 +697,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mini-climber {
+  .mini-climber,
+  .ascent-card,
+  .pill-arrow {
     transition: none;
   }
   .climber-pulse,
-  .star-twinkle,
-  .cloud,
-  .trail-dot::after {
+  .star-shimmer,
+  .camp-enter {
     animation: none;
-  }
-  .pill-arrow {
-    transition: none;
   }
 }
