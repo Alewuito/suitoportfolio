@@ -27,7 +27,6 @@ export default function Gear() {
   const [tech, setTech] = useState(null)
   const [lockedCamp, setLockedCamp] = useState(null)
   const [hoveredCamp, setHoveredCamp] = useState(null)
-  const [groupFilter, setGroupFilter] = useState('all')
   const { byTech, byCamp } = useMemo(buildTechIndex, [])
 
   useReveal(root)
@@ -36,6 +35,21 @@ export default function Gear() {
   const activeCamp = hoveredCamp != null ? hoveredCamp : lockedCamp
   const activeCamps = activeCamp != null ? [activeCamp] : tech ? (byTech.get(tech.toLowerCase()) ?? []) : []
   const campTechs = activeCamp != null ? byCamp[activeCamp] : null
+
+  const activeCampItems = useMemo(() => {
+    if (activeCamp == null) return []
+    const camp = camps[activeCamp]
+    const stack = Array.isArray(camp.stack) ? camp.stack : (camp.stack[lang] ?? camp.stack.es)
+    const seen = new Set()
+    const list = []
+    for (const item of [...stack, ...(camp.tools ?? [])]) {
+      const k = item.toLowerCase()
+      if (seen.has(k)) continue
+      seen.add(k)
+      list.push(item)
+    }
+    return list
+  }, [activeCamp, lang])
 
   const matchedGearCount = useMemo(() => {
     if (!campTechs) return 0
@@ -47,11 +61,7 @@ export default function Gear() {
 
   const selectCamp = (i) => {
     setTech(null)
-    setLockedCamp((prev) => {
-      const next = prev === i ? null : i
-      if (next != null) setGroupFilter('all')
-      return next
-    })
+    setLockedCamp((prev) => (prev === i ? null : i))
   }
 
   const hoverCamp = (i) => {
@@ -79,24 +89,27 @@ export default function Gear() {
     },
   })
 
-  const visibleGroups = groupFilter === 'all' ? gear : gear.filter((g) => g.id === groupFilter)
+  const mobileHint =
+    lang === 'en'
+      ? 'Tap any altitude dot on the mountain to see the tech used there.'
+      : 'Toca cualquier punto de altitud en la montaña para ver qué usé ahí.'
 
   return (
     <section ref={root} id="mochila" aria-labelledby="mochila-title" className="section">
       <SectionHead title={t.gear.title} lead={t.gear.lead} id="mochila-title" />
 
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
-        <div data-group className="card-frame flex flex-col justify-between p-6">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 lg:mt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
+        <div data-group className="card-frame flex flex-col justify-between p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <span className="eyebrow">{t.route.title}</span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-cream/55">
+            <span className="hidden items-center gap-1.5 text-[11px] text-cream/55 lg:inline-flex">
               <span aria-hidden="true" className="chip-dot" />
               {t.gear.onRoute}
             </span>
           </div>
 
-          <div className="my-auto flex flex-1 items-center justify-center py-5">
-            <div className="w-full max-w-[24rem] lg:max-w-none">
+          <div className="my-auto flex flex-1 items-center justify-center py-4 sm:py-5">
+            <div className="w-full max-w-[22rem] lg:max-w-none">
               <MiniRoute
                 active={activeCamps}
                 selected={activeCamp}
@@ -109,28 +122,42 @@ export default function Gear() {
 
           <div aria-live="polite" className="min-h-[3.5rem] border-t border-cream/10 pt-4 text-[13px] leading-relaxed text-cream/75">
             {activeCamp != null ? (
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium text-cream">
-                    {pick(camps[activeCamp].camp)} · {formatAlt(camps[activeCamp].altitude, lang)} m —{' '}
-                    <span className="text-ochre">{camps[activeCamp].project}</span>
-                  </p>
-                  <p className="mt-1 text-[12.5px] text-cream/65">
-                    {matchedGearCount} {t.gear.usedCount}
-                  </p>
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-medium text-cream">
+                      {pick(camps[activeCamp].camp)} · {formatAlt(camps[activeCamp].altitude, lang)} m —{' '}
+                      <span className="text-ochre">{camps[activeCamp].project}</span>
+                    </p>
+                    <p className="mt-1 hidden text-[12.5px] text-cream/65 lg:block">
+                      {matchedGearCount} {t.gear.usedCount}
+                    </p>
+                  </div>
+                  {lockedCamp != null && (
+                    <button
+                      type="button"
+                      onClick={() => setLockedCamp(null)}
+                      className="shrink-0 rounded-full border border-cream/25 px-2.5 py-1 text-[11px] font-medium text-cream transition-colors hover:border-cream hover:bg-cream hover:text-ink"
+                    >
+                      {t.gear.clear}
+                    </button>
+                  )}
                 </div>
-                {lockedCamp != null && (
-                  <button
-                    type="button"
-                    onClick={() => setLockedCamp(null)}
-                    className="shrink-0 rounded-full border border-cream/25 px-2.5 py-1 text-[11px] font-medium text-cream transition-colors hover:border-cream hover:bg-cream hover:text-ink"
-                  >
-                    {t.gear.clear}
-                  </button>
-                )}
+
+                {/* Mobile-only inline stack for the tapped altitude dot (keeps mobile compact) */}
+                <ul className="mt-3 flex flex-wrap gap-1.5 lg:hidden">
+                  {activeCampItems.map((item) => (
+                    <li key={item} className="chip chip--matched">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : !tech ? (
-              <p>{t.gear.hint}</p>
+              <>
+                <p className="lg:hidden">{mobileHint}</p>
+                <p className="hidden lg:block">{t.gear.hint}</p>
+              </>
             ) : activeCamps.length === 0 ? (
               <p>
                 <strong className="font-medium text-cream">{tech}</strong> {t.gear.unused}
@@ -145,32 +172,10 @@ export default function Gear() {
           </div>
         </div>
 
-        <div>
-          {/* Mobile category filter */}
-          <div className="no-scrollbar mb-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setGroupFilter('all')}
-              aria-pressed={groupFilter === 'all'}
-              className="chip chip--btn shrink-0"
-            >
-              {t.gear.allGroups}
-            </button>
-            {gear.map((group) => (
-              <button
-                key={group.id}
-                type="button"
-                onClick={() => setGroupFilter(group.id)}
-                aria-pressed={groupFilter === group.id}
-                className="chip chip--btn shrink-0"
-              >
-                {pick(group.title)}
-              </button>
-            ))}
-          </div>
-
+        {/* Full categorized gear grid: desktop only (mobile shows tapped camp tech directly under the map) */}
+        <div className="hidden lg:block">
           <div className="grid gap-4 sm:grid-cols-2">
-            {visibleGroups.map((group, idx) => {
+            {gear.map((group, idx) => {
               const groupHasMatch =
                 !campTechs || group.items.some((item) => campTechs.has(item.toLowerCase()))
               return (

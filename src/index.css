@@ -646,6 +646,21 @@ html[data-theme="light"] {
     background: color-mix(in srgb, var(--surface) 96%, transparent);
   }
 
+  /* ---------- Smooth CSS accordion for expandable project details ---------- */
+  .expand-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.32s var(--expo), opacity 0.24s ease;
+  }
+  .expand-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .expand-panel-inner {
+    overflow: hidden;
+  }
+
   /* ---------- Mobile route card transition ---------- */
   @keyframes campIn {
     from {
@@ -1061,6 +1076,7 @@ html[data-theme="light"] {
   }
   .cabin-house,
   .egg-slot,
+  .expand-panel,
   .summit-flag-cloth,
   .mini-climber,
   .ascent-card,

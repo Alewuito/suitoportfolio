@@ -2,12 +2,25 @@ import { useMemo, useRef, useState } from 'react'
 import { awards, cv, languages } from '../data/portfolio'
 import { useLang } from '../lib/i18n'
 import { useReveal } from '../hooks/useReveal'
-import { AreaTags } from './Camp'
+import { AreaTags, ExpandToggle, HighlightList } from './Camp'
 import { ArrowUpRight, Check } from './icons'
 import SectionHead from './SectionHead'
 
-function Entry({ entry }) {
+function firstSentence(text) {
+  if (!text) return ''
+  const match = text.match(/^.+?[.!?](?:\s|$)/)
+  return match ? match[0].trim() : text
+}
+
+function Entry({ entry, index }) {
   const { t, pick } = useLang()
+  const [expanded, setExpanded] = useState(false)
+  const fullSummary = entry.summary ? pick(entry.summary) : ''
+  const brief = firstSentence(fullSummary)
+  const restSummary = fullSummary.length > brief.length + 4 ? fullSummary.slice(brief.length).trim() : ''
+  const bullets = entry.bullets ? pick(entry.bullets) : []
+  const hasMore = bullets.length > 0 || restSummary.length > 0
+  const detailsId = `cv-entry-${index}`
 
   return (
     <li className="card-frame flex flex-col p-5 sm:p-6">
@@ -33,8 +46,20 @@ function Entry({ entry }) {
         {entry.tools && <span className="text-cream/45"> · {pick(entry.tools)}</span>}
       </p>
 
-      {entry.summary && (
-        <p className="mt-3 pb-4 text-[14px] leading-relaxed text-cream-dim">{pick(entry.summary)}</p>
+      {brief && (
+        <p className={`mt-3 text-[14px] leading-relaxed text-cream-dim ${hasMore ? '' : 'pb-4'}`}>{brief}</p>
+      )}
+
+      {hasMore && (
+        <div className="pb-4">
+          <ExpandToggle open={expanded} onToggle={() => setExpanded((v) => !v)} controlsId={detailsId} />
+          <div id={detailsId} className="expand-panel" data-open={expanded}>
+            <div className="expand-panel-inner">
+              {restSummary && <p className="mt-3 text-[13.5px] leading-relaxed text-cream/75">{restSummary}</p>}
+              {bullets.length > 0 && <HighlightList items={bullets} dotClass="bg-ochre" />}
+            </div>
+          </div>
+        </div>
       )}
 
       {(entry.areas?.length > 0 || entry.repo) && (

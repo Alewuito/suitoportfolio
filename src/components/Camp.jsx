@@ -1,8 +1,38 @@
+import { useState } from 'react'
 import { focus } from '../data/portfolio'
 import { formatAlt } from '../lib/altitude'
 import { useLang } from '../lib/i18n'
 import { GitHub, Lock } from './icons'
 import Pill from './Pill'
+
+export function ExpandToggle({ open, onToggle, controlsId }) {
+  const { lang } = useLang()
+  const label = open ? (lang === 'en' ? 'Less details' : 'Menos detalle') : lang === 'en' ? 'More details' : 'Ver más'
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls={controlsId}
+      className="expand-btn mt-3 inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-surface-sub/60 px-3 py-1 text-[12px] font-medium text-cream/85 transition-colors hover:border-ochre/55 hover:text-cream"
+    >
+      <span>{label}</span>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={`h-3.5 w-3.5 text-ochre transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+  )
+}
 
 export function HighlightList({ items, dotClass = 'bg-moss' }) {
   if (!items?.length) return null
@@ -113,11 +143,13 @@ export function CampMeta({ camp }) {
 
 export default function Camp({ camp, idPrefix = 'camp' }) {
   const { t, pick } = useLang()
+  const [expanded, setExpanded] = useState(false)
   const titleId = `${idPrefix}-${camp.id}`
+  const detailsId = `${idPrefix}-${camp.id}-details`
   const highlights = camp.highlights ? pick(camp.highlights) : []
 
   return (
-    <article aria-labelledby={titleId} className="card-frame w-full p-5 sm:p-6">
+    <article aria-labelledby={titleId} className="card-frame max-h-[82svh] w-full overflow-y-auto p-5 sm:p-6">
       <CampMeta camp={camp} />
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={titleId} className="display display--wrap t-4">
@@ -128,12 +160,21 @@ export default function Camp({ camp, idPrefix = 'camp' }) {
 
       <p className="mt-2.5 text-[14.5px] font-medium leading-snug text-cream/90">{pick(camp.summary ?? camp.pitch)}</p>
 
-      <HighlightList items={highlights} dotClass="bg-ochre" />
+      {highlights.length > 0 && (
+        <>
+          <ExpandToggle open={expanded} onToggle={() => setExpanded((v) => !v)} controlsId={detailsId} />
+          <div id={detailsId} className="expand-panel" data-open={expanded}>
+            <div className="expand-panel-inner">
+              <HighlightList items={highlights} dotClass="bg-ochre" />
+              <p className="mt-3.5 text-[12.5px] text-cream/65">
+                <span className="eyebrow mr-2">{t.route.role}</span>
+                {pick(camp.role)}
+              </p>
+            </div>
+          </div>
+        </>
+      )}
 
-      <p className="mt-3.5 text-[12.5px] text-cream/65">
-        <span className="eyebrow mr-2">{t.route.role}</span>
-        {pick(camp.role)}
-      </p>
       <StackChips items={pick(camp.stack)} />
       <ProjectLinks camp={camp} />
     </article>
