@@ -135,6 +135,7 @@ const UI = {
     replay: 'Abrir',
     lockedName: '???',
     lockedDesc: 'Secreto sin descubrir',
+    desktopOnly: 'Solo ordenador',
   },
   en: {
     aria: 'Secret badges',
@@ -144,6 +145,7 @@ const UI = {
     replay: 'Open',
     lockedName: '???',
     lockedDesc: 'Undiscovered secret',
+    desktopOnly: 'Desktop only',
   },
 }
 
@@ -263,9 +265,16 @@ export default function EasterHud() {
                       <EggBadgeIcon id={id} unlocked={isUnlocked} ctfTier={ctfTier} size="md" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className={`truncate text-[12.5px] font-semibold ${isUnlocked ? 'text-cream' : 'text-cream/55'}`}>
-                        {isUnlocked ? pick(meta.name) : ui.lockedName}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className={`truncate text-[12.5px] font-semibold ${isUnlocked ? 'text-cream' : 'text-cream/55'}`}>
+                          {isUnlocked ? pick(meta.name) : ui.lockedName}
+                        </p>
+                        {!isUnlocked && id === 'console' && (
+                          <span className="shrink-0 rounded-full border border-cream/15 bg-surface px-1.5 py-0.5 font-mono text-[9.5px] font-medium leading-none text-cream-dim">
+                            {ui.desktopOnly}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 truncate text-[11px] leading-snug text-cream-dim">
                         {isUnlocked
                           ? id === 'ctf'

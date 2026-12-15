@@ -186,14 +186,21 @@ html[data-theme="light"] {
 }
 
 @layer components {
+  /* Rounded viewport mat frame: desktop only (mobile dynamic address bars cause fixed inset + box-shadow to draw a horizontal bar cutting across the bottom). */
   .viewport-frame {
-    position: fixed;
-    inset: var(--mat);
-    z-index: 50;
-    border-radius: var(--radius);
-    box-shadow: 0 0 0 14px var(--frame);
-    pointer-events: none;
-    contain: strict;
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .viewport-frame {
+      display: block;
+      position: fixed;
+      inset: var(--mat);
+      z-index: 50;
+      border-radius: var(--radius);
+      box-shadow: 0 0 0 14px var(--frame);
+      pointer-events: none;
+      contain: strict;
+    }
   }
 
   .skip-link {
@@ -1048,9 +1055,15 @@ html[data-theme="light"] {
   }
   .perseid-layer--fallback {
     position: fixed;
-    inset: var(--mat);
+    inset: 0;
     z-index: 44;
-    border-radius: var(--radius);
+    border-radius: 0;
+  }
+  @media (min-width: 1024px) {
+    .perseid-layer--fallback {
+      inset: var(--mat);
+      border-radius: var(--radius);
+    }
   }
   .perseid-star {
     position: absolute;
