@@ -8,6 +8,7 @@ import { buildRoute, PEAK, ridgePath, starField, WORLD } from '../lib/trail'
 import { useMotion } from '../hooks/useMotion'
 import Camp from './Camp'
 import MountainScene from './MountainScene'
+import PerseidShower from './PerseidShower'
 import ShootingStars from './ShootingStars'
 import Summit from './Summit'
 
@@ -126,7 +127,7 @@ export default function RouteAscent({ camps, onOpenCabin }) {
             pin: true,
             start: 'top top',
             end: () => `+=${Math.round(total * window.innerHeight * VH_PER_UNIT)}`,
-            scrub: 0.25,
+            scrub: 0.16,
             invalidateOnRefresh: true,
             // When scrolling back UP from Mochila/Sobre mí/CV, skip the long reverse
             // mountain crawl and reset cleanly to Base Camp so one flick up reaches Inicio.
@@ -330,6 +331,7 @@ export default function RouteAscent({ camps, onOpenCabin }) {
               ))}
             </svg>
             <ShootingStars maxY={52} />
+            <PerseidShower />
             <div aria-hidden="true" data-glow className="summit-glow pointer-events-none absolute inset-0 opacity-0" />
             {RIDGES.map((ridge) => (
               <svg

@@ -99,7 +99,7 @@ export default function App() {
       <Nav />
       <EasterHud />
       <Altimeter />
-      <PerseidShower />
+      <PerseidShower fallback />
       <div className="viewport-frame" aria-hidden="true" />
 
       {/* Remount on language change so triggers re-measure on the new text. */}

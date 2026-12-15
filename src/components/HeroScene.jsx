@@ -1,4 +1,5 @@
 import { ridgePath, starField } from '../lib/trail'
+import PerseidShower from './PerseidShower'
 import ShootingStars from './ShootingStars'
 
 // Vector hero illustration (viewBox 1600×900) powered entirely by CSS variables
@@ -91,6 +92,7 @@ export default function HeroScene() {
           </g>
         </svg>
         <ShootingStars maxY={46} />
+        <PerseidShower />
         <svg {...VIEW} className="absolute inset-0 h-full w-full">
           <path d={BACK} fill="var(--ridge-far)" />
           <path d={MID} fill="var(--ridge-mid)" />

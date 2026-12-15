@@ -1,6 +1,8 @@
 import { person } from '../data/portfolio'
 
 const STORAGE_SLOT = 'suito_eggs_v1'
+const CTF_HINTS_SLOT = 'suito_ctf_hints_v1'
+const CTF_TIER_SLOT = 'suito_ctf_tier_v1'
 
 export const EGG_IDS = ['cabin', 'perseids', 'terminal', 'ctf', 'console']
 
@@ -50,8 +52,21 @@ function loadInitial() {
 }
 
 let unlocked = loadInitial()
+let ctfHintsUsed = loadNumber(CTF_HINTS_SLOT, 0)
+let ctfTier = loadNumber(CTF_TIER_SLOT, -1) // -1 locked, 0 clean (green), 1 gold, 2 bronze
 const stateListeners = new Set()
 const actionListeners = new Set()
+
+function loadNumber(slot, fallback) {
+  try {
+    const raw = localStorage.getItem(slot)
+    if (raw == null) return fallback
+    const n = Number(raw)
+    return Number.isFinite(n) ? n : fallback
+  } catch {
+    return fallback
+  }
+}
 
 function persist() {
   try {
@@ -63,6 +78,40 @@ function persist() {
 
 export function getUnlockedEggs() {
   return [...unlocked]
+}
+
+export function getCtfHintsUsed() {
+  return ctfHintsUsed
+}
+
+export function useCtfHint() {
+  if (ctfHintsUsed >= 2) return ctfHintsUsed
+  ctfHintsUsed += 1
+  try {
+    localStorage.setItem(CTF_HINTS_SLOT, String(ctfHintsUsed))
+  } catch {}
+  return ctfHintsUsed
+}
+
+export function getCtfTier() {
+  if (!unlocked.has('ctf')) return -1
+  return ctfTier >= 0 ? ctfTier : 0
+}
+
+export function unlockCtf(hintsOverride) {
+  const tier = Math.max(0, Math.min(2, typeof hintsOverride === 'number' ? hintsOverride : ctfHintsUsed))
+  const isNew = !unlocked.has('ctf')
+  if (isNew) {
+    ctfTier = tier
+    try {
+      localStorage.setItem(CTF_TIER_SLOT, String(ctfTier))
+    } catch {}
+    unlocked = new Set([...unlocked, 'ctf'])
+    persist()
+    const list = [...unlocked]
+    stateListeners.forEach((fn) => fn(list, 'ctf'))
+  }
+  return { isNew, tier: ctfTier >= 0 ? ctfTier : tier }
 }
 
 export function unlockEgg(id) {

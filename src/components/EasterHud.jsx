@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { EGG_IDS, EGGS_META, emitEggAction, getUnlockedEggs, subscribeEggs } from '../lib/eggs'
+import { EGG_IDS, EGGS_META, emitEggAction, getCtfTier, getUnlockedEggs, subscribeEggs } from '../lib/eggs'
 import { useLang } from '../lib/i18n'
 
+const CTF_PALETTE = [
+  { fill: 'var(--moss-text)', stroke: '#8ce896', slot: 'egg-slot--on', label: { es: 'Sin pistas (verde)', en: 'No hints (green)' } },
+  { fill: '#d9a441', stroke: '#f5d27a', slot: 'egg-slot--gold', label: { es: 'Con 1 pista (oro)', en: '1 hint used (gold)' } },
+  { fill: '#b87043', stroke: '#e09d70', slot: 'egg-slot--bronze', label: { es: 'Con 2 pistas (bronce)', en: '2 hints used (bronze)' } },
+]
+
 // Custom crafted SVG emblems for each Easter Egg badge.
-function EggBadgeIcon({ id, unlocked, size = 'sm' }) {
+function EggBadgeIcon({ id, unlocked, ctfTier = 0, size = 'sm' }) {
   const cls = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
 
   if (id === 'cabin') {
@@ -85,13 +91,14 @@ function EggBadgeIcon({ id, unlocked, size = 'sm' }) {
   }
 
   if (id === 'ctf') {
+    const pal = CTF_PALETTE[Math.max(0, Math.min(2, ctfTier))] ?? CTF_PALETTE[0]
     return (
       <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
         <path d="M6.5 4.5V20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         <path
           d="M6.5 5.5h11.5l-2.6 4 2.6 4H6.5V5.5Z"
-          fill={unlocked ? 'var(--moss-text)' : 'none'}
-          stroke={unlocked ? '#8ce896' : 'currentColor'}
+          fill={unlocked ? pal.fill : 'none'}
+          stroke={unlocked ? pal.stroke : 'currentColor'}
           strokeWidth="1.7"
           strokeLinejoin="round"
         />
@@ -145,6 +152,7 @@ export default function EasterHud() {
   const { lang, pick } = useLang()
   const ui = UI[lang] ?? UI.es
   const [unlocked, setUnlocked] = useState(() => getUnlockedEggs())
+  const [ctfTier, setCtfTier] = useState(() => getCtfTier())
   const [open, setOpen] = useState(false)
   const [recent, setRecent] = useState(null)
   const wrapRef = useRef(null)
@@ -153,6 +161,7 @@ export default function EasterHud() {
     let toastTimer = null
     return subscribeEggs((list, newlyUnlocked) => {
       setUnlocked(list)
+      setCtfTier(getCtfTier())
       if (newlyUnlocked) {
         setRecent(newlyUnlocked)
         clearTimeout(toastTimer)
@@ -180,6 +189,11 @@ export default function EasterHud() {
   const count = unlocked.length
   const total = EGG_IDS.length
   const allDone = count === total
+  const ctfPal = CTF_PALETTE[Math.max(0, Math.min(2, ctfTier))] ?? CTF_PALETTE[0]
+  const slotClass = (id, isUnlocked) => {
+    if (!isUnlocked) return 'egg-slot--off'
+    return id === 'ctf' ? ctfPal.slot : 'egg-slot--on'
+  }
 
   return (
     <>
@@ -203,11 +217,11 @@ export default function EasterHud() {
               return (
                 <span
                   key={id}
-                  className={`egg-slot grid h-[22px] w-[22px] place-items-center rounded-full sm:h-6 sm:w-6 ${
-                    isUnlocked ? 'egg-slot--on' : 'egg-slot--off'
-                  } ${isNew ? 'egg-slot--pop' : ''}`}
+                  className={`egg-slot grid h-[22px] w-[22px] place-items-center rounded-full sm:h-6 sm:w-6 ${slotClass(id, isUnlocked)} ${
+                    isNew ? 'egg-slot--pop' : ''
+                  }`}
                 >
-                  <EggBadgeIcon id={id} unlocked={isUnlocked} />
+                  <EggBadgeIcon id={id} unlocked={isUnlocked} ctfTier={ctfTier} />
                 </span>
               )
             })}
@@ -244,18 +258,20 @@ export default function EasterHud() {
                     }`}
                   >
                     <span
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${
-                        isUnlocked ? 'egg-slot--on' : 'egg-slot--off'
-                      }`}
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${slotClass(id, isUnlocked)}`}
                     >
-                      <EggBadgeIcon id={id} unlocked={isUnlocked} size="md" />
+                      <EggBadgeIcon id={id} unlocked={isUnlocked} ctfTier={ctfTier} size="md" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-[12.5px] font-semibold ${isUnlocked ? 'text-cream' : 'text-cream/55'}`}>
                         {isUnlocked ? pick(meta.name) : ui.lockedName}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] leading-snug text-cream-dim">
-                        {isUnlocked ? pick(meta.desc) : ui.lockedDesc}
+                        {isUnlocked
+                          ? id === 'ctf'
+                            ? `${pick(ctfPal.label)}`
+                            : pick(meta.desc)
+                          : ui.lockedDesc}
                       </p>
                     </div>
                     {isUnlocked && meta.action && (
@@ -285,8 +301,8 @@ export default function EasterHud() {
           aria-live="polite"
           className="egg-toast nav-pill pointer-events-none fixed bottom-5 left-1/2 z-[78] flex -translate-x-1/2 items-center gap-2.5 rounded-full px-3.5 py-2 text-[12px] sm:bottom-6"
         >
-          <span className="egg-slot--on grid h-6 w-6 place-items-center rounded-full">
-            <EggBadgeIcon id={recent} unlocked />
+          <span className={`${slotClass(recent, true)} grid h-6 w-6 place-items-center rounded-full`}>
+            <EggBadgeIcon id={recent} unlocked ctfTier={ctfTier} />
           </span>
           <span className="whitespace-nowrap">
             <span className="text-cream-dim">{ui.unlockedToast}:</span>{' '}

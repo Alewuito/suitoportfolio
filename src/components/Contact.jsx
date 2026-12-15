@@ -7,6 +7,7 @@ import { ridgePath, starField } from '../lib/trail'
 import { useReveal } from '../hooks/useReveal'
 import { ArrowUp, Check, Copy, GitHub, LinkedIn } from './icons'
 import Pill from './Pill'
+import PerseidShower from './PerseidShower'
 import ShootingStars from './ShootingStars'
 
 const RIDGE_BACK = ridgePath(57, { base: 700, amp: 240, steps: 20 })
@@ -56,6 +57,7 @@ export default function Contact() {
         </g>
       </svg>
       <ShootingStars maxY={55} />
+      <PerseidShower />
       <svg
         aria-hidden="true"
         viewBox="0 0 1600 900"

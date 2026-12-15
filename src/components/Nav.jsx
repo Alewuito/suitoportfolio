@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { scrollToTarget } from '../lib/scroll'
 import { useTheme } from '../lib/theme'
@@ -13,15 +13,17 @@ const LINKS = [
   { id: 'contacto', key: 'contact' },
 ]
 
-// Responsive floating nav:
-// - Mobile (<768px): compact top-right pill (lang + theme + clean dropdown menu) sharing row 1 with EasterHud.
-// - Desktop (>=768px): centered horizontal pill with all 6 links, lang switch & theme toggle.
+// Responsive floating nav with a GPU-accelerated gliding active pill on desktop
+// and a clean single-row menu pill on mobile.
 export default function Nav() {
   const { t, lang, setLang } = useLang()
   const { theme, toggleTheme } = useTheme()
   const [current, setCurrent] = useState('inicio')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [slider, setSlider] = useState({ x: 0, w: 0, ready: false })
   const mobileWrap = useRef(null)
+  const trackRef = useRef(null)
+  const linkRefs = useRef({})
 
   useEffect(() => {
     const sections = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean)
@@ -45,6 +47,20 @@ export default function Nav() {
     }
   }, [lang])
 
+  // Measure active link position for the fluid gliding pill (GPU transform only).
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = linkRefs.current[current]
+      if (!el || !el.offsetWidth) return
+      setSlider({ x: el.offsetLeft, w: el.offsetWidth, ready: true })
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    if (ro && trackRef.current) ro.observe(trackRef.current)
+    document.fonts?.ready.then(measure)
+    return () => ro?.disconnect()
+  }, [current, lang])
+
   useEffect(() => {
     if (!menuOpen) return
     const onPointerDown = (e) => {
@@ -63,30 +79,45 @@ export default function Nav() {
 
   const go = (id) => (e) => {
     e.preventDefault()
+    setCurrent(id)
     setMenuOpen(false)
     scrollToTarget(id === 'inicio' ? 0 : `#${id}`)
   }
 
   return (
     <>
-      {/* Desktop & tablet centered pill */}
+      {/* Desktop & tablet centered pill with smooth gliding green indicator */}
       <header className="pointer-events-none fixed inset-x-0 top-4 z-[60] hidden justify-center px-3 md:flex">
         <nav
           data-nav
           aria-label={t.nav.label}
           className="nav-pill pointer-events-auto flex items-center gap-1 whitespace-nowrap rounded-full p-1.5 text-[13px] font-medium"
         >
-          {LINKS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={go(item.id)}
-              aria-current={current === item.id ? 'true' : undefined}
-              className="nav-link shrink-0 px-3 py-2"
-            >
-              {t.nav[item.key]}
-            </a>
-          ))}
+          <div ref={trackRef} className="relative flex items-center gap-0.5">
+            <span
+              aria-hidden="true"
+              className="nav-slider"
+              style={{
+                width: `${slider.w}px`,
+                transform: `translate3d(${slider.x}px, 0, 0)`,
+                opacity: slider.ready ? 1 : 0,
+              }}
+            />
+            {LINKS.map((item) => (
+              <a
+                key={item.id}
+                ref={(node) => {
+                  linkRefs.current[item.id] = node
+                }}
+                href={`#${item.id}`}
+                onClick={go(item.id)}
+                aria-current={current === item.id ? 'true' : undefined}
+                className="nav-link nav-link--glider relative z-[1] shrink-0 px-3 py-2"
+              >
+                {t.nav[item.key]}
+              </a>
+            ))}
+          </div>
 
           <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-cream/15" />
 
@@ -115,7 +146,7 @@ export default function Nav() {
         </nav>
       </header>
 
-      {/* Mobile compact top-right controls + dropdown menu (never overflows or collides) */}
+      {/* Mobile compact top-right controls + fluid dropdown menu */}
       <div ref={mobileWrap} className="fixed right-3.5 top-3.5 z-[60] md:hidden">
         <div className="nav-pill flex h-9 items-center gap-0.5 rounded-full px-1 text-[11.5px] font-semibold">
           <button
@@ -160,10 +191,7 @@ export default function Nav() {
         </div>
 
         {menuOpen && (
-          <nav
-            aria-label={t.nav.label}
-            className="egg-popover card-frame mt-2 w-48 p-1.5"
-          >
+          <nav aria-label={t.nav.label} className="egg-popover card-frame mt-2 w-48 p-1.5">
             <ul className="space-y-0.5">
               {LINKS.map((item) => {
                 const active = current === item.id

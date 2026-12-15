@@ -1,19 +1,51 @@
 import { useEffect, useRef, useState } from 'react'
 import { camps, fullName, person } from '../data/portfolio'
 import { formatAlt } from '../lib/altitude'
-import { emitEggAction, unlockEgg } from '../lib/eggs'
+import { emitEggAction, getCtfHintsUsed, unlockCtf, unlockEgg, useCtfHint } from '../lib/eggs'
 import { useLang } from '../lib/i18n'
 
 // Real CTF flag (encoded in .shadow as Base64)
 const REAL_FLAG = 'suito{zero_day_at_3479m}'
 const SHADOW_B64 = 'c3VpdG97emVyb19kYXlfYXRfMzQ3OW19'
 
-// Keep CTF hints out of quick chips so only observant explorers crack it.
-const QUICK_CMDS = ['help', 'whoami', 'ls', 'perseidas', 'hire']
+// Keep CTF solution out of quick chips; include "ctf" rules explainer and "hint".
+const QUICK_CMDS = ['help', 'ctf', 'hint', 'whoami', 'ls', 'perseidas', 'hire']
+
+const CTF_RULES = {
+  es: [
+    '── Mini CTF ─────────────────────────',
+    'Objetivo: encuentra la bandera oculta con formato suito{...} dentro de esta terminal y valídala con: submit suito{...}',
+    'Pistas: puedes pedir hasta 2 pistas con el comando "hint", pero el color de tu insignia cambiará según las que uses:',
+    '  ● Verde  (0 pistas) — resuelto limpio, sin ayuda',
+    '  ● Oro    (1 pista)  — resuelto con 1 pista',
+    '  ● Bronce (2 pistas) — resuelto con 2 pistas (o atajo)',
+  ],
+  en: [
+    '── Mini CTF ─────────────────────────',
+    'Goal: find the hidden flag in suito{...} format inside this shell and submit it with: submit suito{...}',
+    'Hints: you can request up to 2 hints with "hint", but your badge color depends on how many you use:',
+    '  ● Green  (0 hints) — solved clean, zero help',
+    '  ● Gold   (1 hint)  — solved with 1 hint',
+    '  ● Bronze (2 hints) — solved with 2 hints (or shortcut)',
+  ],
+}
+
+const HINTS = {
+  es: [
+    'Pista 1/2: en Linux, un "ls" normal oculta los archivos que empiezan por punto.',
+    'Pista 2/2: el contenido del archivo oculto está codificado en Base64 (puedes decodificarlo aquí con "base64 -d <texto>").',
+  ],
+  en: [
+    'Hint 1/2: in Linux, a plain "ls" hides files whose names start with a dot.',
+    'Hint 2/2: the hidden file holds a Base64 string (you can decode it right here with "base64 -d <text>").',
+  ],
+}
 
 const HELP_TEXT = {
   es: [
     'Comandos:',
+    '  ctf              — reglas del mini CTF y colores de insignia',
+    '  hint             — pedir una pista (máximo 2; cambia el color)',
     '  whoami           — perfil resumido',
     '  ls [dir]         — listar archivos y campamentos',
     '  cat <archivo>    — leer un archivo',
@@ -22,9 +54,13 @@ const HELP_TEXT = {
     '  submit <flag>    — validar una bandera CTF',
     '  hire             — copiar correo de contacto',
     '  clear / exit     — limpiar o cerrar terminal',
+    '',
+    ...CTF_RULES.es,
   ],
   en: [
     'Commands:',
+    '  ctf              — mini CTF rules & badge colors',
+    '  hint             — request a hint (max 2; changes badge color)',
     '  whoami           — short profile',
     '  ls [dir]         — list files and route camps',
     '  cat <file>       — read a file',
@@ -33,6 +69,8 @@ const HELP_TEXT = {
     '  submit <flag>    — validate a CTF flag',
     '  hire             — copy contact email',
     '  clear / exit     — clear or close shell',
+    '',
+    ...CTF_RULES.en,
   ],
 }
 
@@ -92,6 +130,37 @@ export default function TerminalModal({ onClose }) {
 
     if (lower === 'help' || lower === '?') {
       ;(HELP_TEXT[lang] ?? HELP_TEXT.es).forEach((t) => next.push({ kind: 'out', text: t }))
+    } else if (lower === 'ctf' || lower === 'rules' || lower === 'reglas') {
+      ;(CTF_RULES[lang] ?? CTF_RULES.es).forEach((t, i) =>
+        next.push({ kind: i === 0 ? 'accent' : 'out', text: t }),
+      )
+    } else if (lower === 'hint' || lower === 'pista') {
+      const already = getCtfHintsUsed()
+      if (already >= 2) {
+        next.push({
+          kind: 'sys',
+          text:
+            lang === 'en'
+              ? 'You already used both hints (2/2). Review them above:'
+              : 'Ya has usado las 2 pistas máximas (2/2):',
+        })
+        ;(HINTS[lang] ?? HINTS.es).forEach((h) => next.push({ kind: 'out', text: h }))
+      } else {
+        const count = useCtfHint()
+        const msg = (HINTS[lang] ?? HINTS.es)[count - 1]
+        next.push({ kind: 'accent', text: msg })
+        next.push({
+          kind: 'sys',
+          text:
+            count === 1
+              ? lang === 'en'
+                ? 'Note: 1 hint used — your CTF badge will unlock in gold.'
+                : 'Aviso: 1 pista usada — tu insignia CTF se desbloqueará en oro.'
+              : lang === 'en'
+                ? 'Note: 2 hints used — your CTF badge will unlock in bronze.'
+                : 'Aviso: 2 pistas usadas — tu insignia CTF se desbloqueará en bronce.',
+        })
+      }
     } else if (lower === 'whoami') {
       next.push({ kind: 'accent', text: `${person.alias} (${fullName})` })
       next.push({
@@ -163,7 +232,13 @@ export default function TerminalModal({ onClose }) {
       normalized === 'suitodesbloqueactf' ||
       normalized === 'suitounlockctf'
     ) {
-      unlockEgg('ctf')
+      const { tier } = unlockCtf(2)
+      const colorName =
+        tier === 0
+          ? lang === 'en' ? 'green' : 'verde'
+          : tier === 1
+            ? lang === 'en' ? 'gold' : 'oro'
+            : lang === 'en' ? 'bronze' : 'bronce'
       next.push({
         kind: 'accent',
         text:
@@ -173,20 +248,29 @@ export default function TerminalModal({ onClose }) {
       })
       next.push({
         kind: 'out',
-        text: lang === 'en' ? '✓ CTF badge unlocked.' : '✓ Insignia Bandera CTF desbloqueada.',
+        text:
+          lang === 'en'
+            ? `✓ CTF badge unlocked (${colorName}).`
+            : `✓ Insignia Bandera CTF desbloqueada (${colorName}).`,
       })
     } else if (lower.startsWith('submit')) {
       const attempt = cmd.slice(6).trim()
       if (!attempt) {
         next.push({ kind: 'out', text: lang === 'en' ? 'Usage: submit suito{...}' : 'Uso: submit suito{...}' })
       } else if (attempt === REAL_FLAG) {
-        unlockEgg('ctf')
+        const { tier } = unlockCtf()
+        const tierLabel =
+          tier === 0
+            ? lang === 'en' ? 'green · 0 hints' : 'verde · 0 pistas'
+            : tier === 1
+              ? lang === 'en' ? 'gold · 1 hint' : 'oro · 1 pista'
+              : lang === 'en' ? 'bronze · 2 hints' : 'bronce · 2 pistas'
         next.push({
           kind: 'accent',
           text:
             lang === 'en'
-              ? '✓ Flag captured · Summit security clearance verified.'
-              : '✓ Bandera capturada · Acceso a cumbre verificado.',
+              ? `✓ Flag captured (${tierLabel}) · Summit security clearance verified.`
+              : `✓ Bandera capturada (${tierLabel}) · Acceso a cumbre verificado.`,
         })
       } else {
         next.push({
