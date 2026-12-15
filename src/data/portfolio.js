@@ -272,7 +272,7 @@ export const camps = [
   {
     id: 'codazo',
     camp: { es: 'Cumbre', en: 'Summit' },
-    altitude: 3479, // Mulhacén, the highest peak in mainland Spain
+    altitude: 3479,
     grade: 'ED',
     project: 'Codazo',
     areas: ['ai'],
@@ -713,7 +713,7 @@ export const ui = {
       copied: 'Copiado',
       back: 'Volver arriba',
     },
-    footer: 'Cumbre: 3.479 m (Mulhacén).',
+    footer: 'Cumbre: 3.479 m.',
   },
   en: {
     skip: 'Skip to the route',
@@ -806,6 +806,6 @@ export const ui = {
       copied: 'Copied',
       back: 'Back to top',
     },
-    footer: 'Summit: 3,479 m (Mulhacén).',
+    footer: 'Summit: 3,479 m.',
   },
 }

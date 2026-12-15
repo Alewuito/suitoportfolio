@@ -23,7 +23,7 @@ const Arrow = ({ flip }) => (
 // Mobile & reduced-motion route: tappable mountain map + inline controls right
 // above a single active card (with optional gentle horizontal swipe). You always
 // see the climber move up the mountain without fighting vertical page scroll.
-export default function RouteTrail({ camps }) {
+export default function RouteTrail({ camps, onOpenCabin }) {
   const { t, lang, pick } = useLang()
   const root = useRef(null)
   const touch = useRef(null)
@@ -83,7 +83,7 @@ export default function RouteTrail({ camps }) {
       {/* Interactive mountain map + inline controls right above the card */}
       <div className="card-frame mt-6 p-4">
         <div className="mx-auto max-w-[21rem]">
-          <MiniRoute current={current} onSelect={goTo} label={t.gear.map} />
+          <MiniRoute current={current} onSelect={goTo} onOpenCabin={onOpenCabin} label={t.gear.map} />
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-cream/10 pt-3">

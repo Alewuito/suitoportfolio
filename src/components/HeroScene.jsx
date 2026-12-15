@@ -1,4 +1,5 @@
 import { ridgePath, starField } from '../lib/trail'
+import ShootingStars from './ShootingStars'
 
 // Vector hero illustration (viewBox 1600×900) powered entirely by CSS variables
 // so Dark Mode (night pine) and Light Mode (alpine daylight) switch cleanly.
@@ -60,36 +61,41 @@ const STARS_SHIMMER = starField(23, 30).filter((s) => s.y < 480)
 
 export default function HeroScene() {
   return (
-    <div aria-hidden="true" className="absolute inset-0">
-      {/* Layer 1: sky, stars (dark mode only) and distant ridges */}
-      <svg {...VIEW} data-depth="0.08" className="absolute inset-0 h-full w-full will-change-transform">
-        <defs>
-          <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--sky-top)' }} />
-            <stop offset="0.55" style={{ stopColor: 'var(--sky-mid)' }} />
-            <stop offset="1" style={{ stopColor: 'var(--sky-bot)' }} />
-          </linearGradient>
-          <radialGradient id="hero-halo" cx={SUMMIT.x} cy={SUMMIT.y + 30} r="520" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.14" />
-            <stop offset="0.4" stopColor="#ffffff" stopOpacity="0.04" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#hero-sky)" />
-        <rect width="1600" height="900" fill="url(#hero-halo)" />
-        <g style={{ opacity: 'var(--star-opacity)' }} fill="var(--snow)">
-          {STARS_STEADY.map((s, i) => (
-            <circle key={i} cx={s.x} cy={s.y} r={s.r} fillOpacity={s.o * 0.85} />
-          ))}
-          <g className="star-shimmer">
-            {STARS_SHIMMER.map((s, i) => (
-              <circle key={i} cx={s.x} cy={s.y} r={s.r} fillOpacity={s.o * 0.9} />
+    <div className="absolute inset-0">
+      {/* Layer 1: sky, stars, green shooting star and distant ridges */}
+      <div aria-hidden="true" data-depth="0.08" className="pointer-events-none absolute inset-0 will-change-transform">
+        <svg {...VIEW} className="absolute inset-0 h-full w-full">
+          <defs>
+            <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={{ stopColor: 'var(--sky-top)' }} />
+              <stop offset="0.55" style={{ stopColor: 'var(--sky-mid)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--sky-bot)' }} />
+            </linearGradient>
+            <radialGradient id="hero-halo" cx={SUMMIT.x} cy={SUMMIT.y + 30} r="520" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.14" />
+              <stop offset="0.4" stopColor="#ffffff" stopOpacity="0.04" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#hero-sky)" />
+          <rect width="1600" height="900" fill="url(#hero-halo)" />
+          <g style={{ opacity: 'var(--star-opacity)' }} fill="var(--snow)">
+            {STARS_STEADY.map((s, i) => (
+              <circle key={i} cx={s.x} cy={s.y} r={s.r} fillOpacity={s.o * 0.85} />
             ))}
+            <g className="star-shimmer">
+              {STARS_SHIMMER.map((s, i) => (
+                <circle key={i} cx={s.x} cy={s.y} r={s.r} fillOpacity={s.o * 0.9} />
+              ))}
+            </g>
           </g>
-        </g>
-        <path d={BACK} fill="var(--ridge-far)" />
-        <path d={MID} fill="var(--ridge-mid)" />
-      </svg>
+        </svg>
+        <ShootingStars maxY={46} />
+        <svg {...VIEW} className="absolute inset-0 h-full w-full">
+          <path d={BACK} fill="var(--ridge-far)" />
+          <path d={MID} fill="var(--ridge-mid)" />
+        </svg>
+      </div>
 
       {/* Layer 2: main peak and green animated route */}
       <svg {...VIEW} data-depth="0.16" data-peak className="absolute inset-0 h-full w-full will-change-transform">
@@ -106,6 +112,19 @@ export default function HeroScene() {
             <stop offset="0" style={{ stopColor: 'var(--snow)' }} stopOpacity="0.92" />
             <stop offset="1" style={{ stopColor: 'var(--snow)' }} stopOpacity="0.3" />
           </linearGradient>
+          <mask id="hero-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+            <path
+              data-hero-trail
+              d={TRAIL}
+              pathLength="100"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="0"
+            />
+          </mask>
         </defs>
         <path d={PEAK} fill="url(#hero-peak)" />
         <path d={LIT_FACE} fill="url(#hero-lit)" />
@@ -117,16 +136,14 @@ export default function HeroScene() {
 
         <path d={TRAIL} className="trail trail--ghost" style={{ strokeWidth: 2.5 }} />
         <path
-          data-hero-trail
           d={TRAIL}
-          pathLength="100"
+          mask="url(#hero-trail-mask)"
           fill="none"
           stroke="var(--trail-done)"
           strokeOpacity="0.95"
           strokeWidth="2.8"
           strokeLinecap="round"
-          strokeDasharray="100"
-          strokeDashoffset="0"
+          strokeDasharray="4 11"
         />
         {WAYPOINTS.map(([x, y], i) => (
           <circle key={i} data-hero-camp cx={x} cy={y} r="4.5" fill="var(--peak-bot)" stroke="var(--trail-done)" strokeWidth="1.8" />
@@ -142,7 +159,7 @@ export default function HeroScene() {
       </svg>
 
       {/* Layer 3: soft mist + foreground ridge */}
-      <div data-depth="0.28" className="absolute inset-0 overflow-hidden will-change-transform">
+      <div aria-hidden="true" data-depth="0.28" className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform">
         <span className="cloud left-[-12%] top-[48%] h-[18%] w-[62%]" />
         <span className="cloud left-[46%] top-[56%] h-[16%] w-[58%]" />
         <svg {...VIEW} className="absolute inset-0 h-full w-full">

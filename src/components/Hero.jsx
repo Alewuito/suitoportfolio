@@ -74,14 +74,14 @@ export default function Hero() {
       <div className="grade" />
       <div className="hero-mist" aria-hidden="true" />
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 px-[4vw] pb-12 sm:pb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-[max(3vw,2rem)]">
-        <div className="z-10 shrink-0">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-6 px-[4vw] pb-12 sm:pb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-[max(3vw,2rem)]">
+        <div className="pointer-events-auto z-10 shrink-0">
           <h1 data-wordmark className="wordmark" aria-label={`${person.alias}, ${fullName}`}>
             <span aria-hidden="true">{person.alias}</span>
           </h1>
         </div>
 
-        <div data-copy className="hero-copy z-10 w-full max-w-[25rem] lg:ml-auto">
+        <div data-copy className="hero-copy pointer-events-auto z-10 w-full max-w-[25rem] lg:ml-auto">
           <p className="heading-accent text-[19px] font-bold leading-tight tracking-[-0.015em] sm:text-[22px]">
             {fullName}
           </p>
@@ -97,6 +97,7 @@ export default function Hero() {
           <div className="mt-5">
             <Pill
               href="#ruta"
+              green
               onClick={(e) => {
                 e.preventDefault()
                 scrollToTarget('#ruta')

@@ -8,6 +8,7 @@ import { buildRoute, PEAK, ridgePath, starField, WORLD } from '../lib/trail'
 import { useMotion } from '../hooks/useMotion'
 import Camp from './Camp'
 import MountainScene from './MountainScene'
+import ShootingStars from './ShootingStars'
 import Summit from './Summit'
 
 gsap.registerPlugin(MotionPathPlugin)
@@ -59,7 +60,7 @@ const StepArrow = ({ flip }) => (
 
 // Desktop route: pinned scroll-driven climb with instant feel, zero SVG mask
 // overhead, no auto-snap fight, and quick-jump controls on the altitude scale.
-export default function RouteAscent({ camps }) {
+export default function RouteAscent({ camps, onOpenCabin }) {
   const { t, lang, pick } = useLang()
   const root = useRef(null)
   const goTo = useRef(() => {})
@@ -311,13 +312,14 @@ export default function RouteAscent({ camps }) {
       <div className="-mt-[7px] p-[7px]">
         <div data-stage className="relative h-[calc(100svh-14px)] overflow-hidden rounded-[20px] bg-surface">
           {/* Scene */}
-          <div aria-hidden="true" className="absolute inset-0">
-            <div className="sky absolute inset-0" />
+          <div className="absolute inset-0">
+            <div aria-hidden="true" className="sky pointer-events-none absolute inset-0" />
             <svg
+              aria-hidden="true"
               viewBox="0 0 1600 900"
               preserveAspectRatio="xMidYMid slice"
               style={{ opacity: 'var(--star-opacity)' }}
-              className="absolute inset-0 h-full w-full"
+              className="pointer-events-none absolute inset-0 h-full w-full"
             >
               {STARS.map((group, g) => (
                 <g key={g} data-star-group={g} fill="var(--snow)" className={g === 1 ? 'star-shimmer' : undefined}>
@@ -327,22 +329,24 @@ export default function RouteAscent({ camps }) {
                 </g>
               ))}
             </svg>
-            <div data-glow className="summit-glow absolute inset-0 opacity-0" />
+            <ShootingStars maxY={52} />
+            <div aria-hidden="true" data-glow className="summit-glow pointer-events-none absolute inset-0 opacity-0" />
             {RIDGES.map((ridge) => (
               <svg
                 key={ridge.id}
+                aria-hidden="true"
                 data-ridge={ridge.id}
                 viewBox="0 0 1600 900"
                 preserveAspectRatio="none"
-                className="absolute left-0 top-0 h-full w-[112%] will-change-transform"
+                className="pointer-events-none absolute left-0 top-0 h-full w-[112%] will-change-transform"
               >
                 <path d={ridge.d} fill={ridge.fill} />
               </svg>
             ))}
             <div data-world className="absolute left-0 top-0 origin-top-left will-change-transform">
-              <MountainScene route={route} camps={camps} />
+              <MountainScene route={route} camps={camps} onOpenCabin={onOpenCabin} />
             </div>
-            <div data-clouds className="absolute left-0 top-0 origin-top-left will-change-transform">
+            <div aria-hidden="true" data-clouds className="pointer-events-none absolute left-0 top-0 origin-top-left will-change-transform">
               {route.clouds.map((_, i) => (
                 <div key={i} data-cloud className="absolute">
                   {PUFFS.map(([left, top, w, h], p) => (
@@ -356,24 +360,25 @@ export default function RouteAscent({ camps }) {
               ))}
             </div>
             <svg
+              aria-hidden="true"
               data-ridge="fore"
               viewBox="0 0 1600 900"
               preserveAspectRatio="none"
-              className="absolute left-0 top-0 h-full w-[116%] will-change-transform"
+              className="pointer-events-none absolute left-0 top-0 h-full w-[116%] will-change-transform"
             >
               <path d={FORE} fill="var(--ridge-fore)" />
             </svg>
-            <div className="grade" />
+            <div aria-hidden="true" className="grade" />
           </div>
 
-          {/* Section title */}
-          <div className="absolute left-8 top-7 max-w-[17rem]">
+          {/* Section title (spaced below top-left Easter Eggs pill) */}
+          <div className="absolute left-8 top-[4.75rem] max-w-[17rem]">
             <h2 className="display t-4">{t.route.title}</h2>
-            <p className="mt-3 text-[13px] leading-relaxed text-cream/70">{t.route.lead}</p>
+            <p className="mt-2.5 text-[13px] leading-relaxed text-cream/70">{t.route.lead}</p>
           </div>
 
           {/* Altitude scale: every camp, click to jump */}
-          <nav aria-label={t.route.scale} className="absolute bottom-[16%] left-8 top-[31%] w-px bg-cream/20">
+          <nav aria-label={t.route.scale} className="absolute bottom-[16%] left-8 top-[35%] w-px bg-cream/20">
             {camps.map((camp, i) => (
               <button
                 key={camp.id}

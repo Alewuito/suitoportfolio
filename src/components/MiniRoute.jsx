@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { camps } from '../data/portfolio'
 import { formatAlt } from '../lib/altitude'
+import { emitEggAction } from '../lib/eggs'
 import { useLang } from '../lib/i18n'
 import { buildRoute, MOUNTAIN, PEAK } from '../lib/trail'
 
@@ -13,7 +14,16 @@ const ACCENT = 'var(--moss)'
 // - `current`: optional climber position (mobile route)
 // - `onSelect(i)`: click/tap handler on each camp dot
 // - `onHover(i | null)`: hover handler on each camp dot (mouse glide live preview)
-export default function MiniRoute({ active = [], current, selected, onSelect, onHover, label, className = '' }) {
+export default function MiniRoute({
+  active = [],
+  current,
+  selected,
+  onSelect,
+  onHover,
+  onOpenCabin,
+  label,
+  className = '',
+}) {
   const { lang, pick } = useLang()
   const route = useMemo(() => buildRoute(camps), [])
   const { points, legs, trail } = route
@@ -79,14 +89,88 @@ export default function MiniRoute({ active = [], current, selected, onSelect, on
           </g>
         )
       })}
+      {typeof onOpenCabin === 'function' && (
+        <g
+          transform="translate(668 998)"
+          role="button"
+          tabIndex={0}
+          aria-label={
+            lang === 'en'
+              ? 'Hidden mountain cabin — open Bocatería Lex Flavia easter egg'
+              : 'Casita perdida en la montaña — abrir guiño de Bocatería Lex Flavia'
+          }
+          className="cabin-refuge cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenCabin()
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onOpenCabin()
+            }
+          }}
+        >
+          <circle cx="0" cy="0" r="72" fill="transparent" />
+          <circle cx="0" cy="3" r="28" fill="#f5c97a" className="cabin-glow" />
+          <g className="cabin-house">
+            <path
+              d="M-16 14V-2L0 -14L16 -2V14Z"
+              fill="var(--surface)"
+              stroke={INK}
+              strokeOpacity="0.38"
+              strokeWidth="3.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M-21 -1L0 -18L21 -1"
+              fill="none"
+              stroke="var(--moss)"
+              strokeOpacity="0.65"
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="-5" y="1" width="10" height="8" rx="1.6" fill="#e6be74" className="cabin-window" />
+          </g>
+        </g>
+      )}
       {current != null && (
         <g
-          aria-hidden="true"
-          className="mini-climber"
+          aria-hidden={current !== points.length - 1 ? 'true' : undefined}
+          role={current === points.length - 1 ? 'button' : undefined}
+          tabIndex={current === points.length - 1 ? 0 : undefined}
+          aria-label={
+            current === points.length - 1
+              ? lang === 'en'
+                ? 'Summit flag — launch Perseids'
+                : 'Bandera de la cumbre — lanzar Perseidas'
+              : undefined
+          }
+          onClick={
+            current === points.length - 1
+              ? (e) => {
+                  e.stopPropagation()
+                  emitEggAction('trigger-perseids')
+                }
+              : undefined
+          }
+          onKeyDown={
+            current === points.length - 1
+              ? (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    emitEggAction('trigger-perseids')
+                  }
+                }
+              : undefined
+          }
+          className={`mini-climber ${current === points.length - 1 ? 'summit-flag-trigger cursor-pointer' : ''}`}
           style={{ transform: `translate(${points[current].x}px, ${points[current].y - 62}px)` }}
         >
+          {current === points.length - 1 && <circle cx="14" cy="14" r="64" fill="transparent" />}
           <path d="M0 0V36" stroke={INK} strokeWidth="6" strokeLinecap="round" />
-          <path d="M0 0L34 11L0 22Z" fill={ACCENT} />
+          <path d="M0 0L34 11L0 22Z" fill={ACCENT} className="summit-flag-cloth" />
         </g>
       )}
     </svg>

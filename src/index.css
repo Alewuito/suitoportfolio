@@ -28,7 +28,7 @@
   --moss-text: #519659;
   --moss-deep: #215427;
   --heading: #ecece8;
-  --wordmark: #f0f0ec;
+  --wordmark: #4e9e57;
 
   /* Pure neutral matte charcoal & graphite mountain (zero green wash in backgrounds) */
   --sky-top: #0f0f12;
@@ -142,6 +142,36 @@ html[data-theme="light"] {
   button {
     cursor: pointer;
   }
+
+  /* Custom alpine-styled desktop scrollbar (zero JS overhead, dark & light aware) */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--moss) var(--frame);
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--frame);
+    }
+    ::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      border: 2px solid var(--frame);
+      background-clip: padding-box;
+      background-color: color-mix(in srgb, var(--moss-text) 58%, var(--surface));
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--moss-text);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--moss);
+    }
+    ::-webkit-scrollbar-corner {
+      background: var(--frame);
+    }
+  }
 }
 
 /* ---------- Lightweight atmospheric vignette ---------- */
@@ -203,13 +233,22 @@ html[data-theme="light"] {
     font-size: clamp(5rem, 16.5vw, 14.5rem);
     color: var(--wordmark);
   }
-  /* Soft morning/dusk ground mist at the base of the Hero peak so huge Suito reads 100% clearly */
+  /* Clean black mist in dark mode / clean stone-white mist in light mode — zero green fog behind Suito */
   .hero-mist {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    height: 46%;
+    height: 48%;
     pointer-events: none;
+    background: linear-gradient(
+      to top,
+      #0c0c0e 0%,
+      rgba(12, 12, 14, 0.95) 36%,
+      rgba(16, 16, 19, 0.65) 66%,
+      transparent 100%
+    );
+  }
+  html[data-theme="light"] .hero-mist {
     background: linear-gradient(
       to top,
       var(--frame) 0%,
@@ -699,14 +738,306 @@ html[data-theme="light"] {
     color: var(--cream);
     white-space: nowrap;
   }
+
+  /* ---------- Occasional green shooting star in starry sky backgrounds (dark mode, GPU only) ---------- */
+  .shooting-star-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+  html[data-theme="light"] .shooting-star-layer {
+    display: none;
+  }
+  .shooting-star {
+    position: absolute;
+    height: 2px;
+    border-radius: 999px;
+    opacity: 0;
+    transform-origin: left center;
+    will-change: transform, opacity;
+    background: linear-gradient(
+      90deg,
+      rgba(78, 158, 87, 0) 0%,
+      rgba(78, 158, 87, 0.28) 42%,
+      rgba(104, 198, 115, 0.85) 84%,
+      #dff8e2 100%
+    );
+  }
+  .shooting-star::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background: #e8fce9;
+    box-shadow:
+      0 0 8px 2px rgba(95, 196, 107, 0.8),
+      0 0 18px 3px rgba(62, 150, 74, 0.38);
+  }
+
+  /* ---------- Hidden mountain cabin Easter Egg (Bocatería Lex Flavia) ---------- */
+  .cabin-house {
+    opacity: 0.3;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transition: transform 0.35s var(--expo), opacity 0.35s ease;
+  }
+  .cabin-shelf {
+    opacity: 0.14;
+    transition: opacity 0.35s ease;
+  }
+  .cabin-window {
+    opacity: 0.4;
+    transition: opacity 0.3s ease;
+  }
+  .cabin-glow {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .cabin-hint {
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: #f5c97a;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+  }
+  .cabin-refuge:hover .cabin-house,
+  .cabin-refuge:focus-visible .cabin-house {
+    opacity: 1;
+    transform: scale(1.24);
+  }
+  .cabin-refuge:hover .cabin-shelf,
+  .cabin-refuge:focus-visible .cabin-shelf {
+    opacity: 0.42;
+  }
+  .cabin-refuge:hover .cabin-window,
+  .cabin-refuge:focus-visible .cabin-window {
+    opacity: 1;
+  }
+  .cabin-refuge:hover .cabin-glow,
+  .cabin-refuge:focus-visible .cabin-glow {
+    opacity: 0.3;
+  }
+  .cabin-refuge:hover .cabin-hint,
+  .cabin-refuge:focus-visible .cabin-hint {
+    opacity: 0.9;
+  }
+  .cabin-smoke {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    transition: opacity 0.3s ease;
+  }
+  .cabin-refuge:hover .cabin-smoke,
+  .cabin-refuge:focus-visible .cabin-smoke {
+    animation: cabinSmoke 3.4s ease-in-out infinite;
+  }
+  /* Little figure peeking out of the cabin every ~15s, waving, and heading back in */
+  .cabin-walker {
+    opacity: 0;
+    animation: cabinWalk 15s ease-in-out -7s infinite;
+    pointer-events: none;
+  }
+  .cabin-walker-arm {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: cabinWave 15s ease-in-out -7s infinite;
+  }
+  @keyframes cabinWalk {
+    0%, 66% { transform: translate(4px, 0); opacity: 0; }
+    70% { transform: translate(8px, -0.8px); opacity: 0.8; }
+    74% { transform: translate(13px, 0); opacity: 0.85; }
+    77% { transform: translate(15px, -0.5px); opacity: 0.85; }
+    86% { transform: translate(15px, 0); opacity: 0.85; }
+    91% { transform: translate(10px, -0.8px); opacity: 0.78; }
+    95%, 100% { transform: translate(4px, 0); opacity: 0; }
+  }
+  @keyframes cabinWave {
+    0%, 77%, 87%, 100% { transform: rotate(0deg); }
+    79% { transform: rotate(-28deg); }
+    81% { transform: rotate(10deg); }
+    83% { transform: rotate(-28deg); }
+    85% { transform: rotate(6deg); }
+  }
+  @keyframes cabinSmoke {
+    0% { transform: translateY(2px) scaleY(0.85); opacity: 0.18; }
+    50% { transform: translateY(-3px) scaleY(1.08); opacity: 0.5; }
+    100% { transform: translateY(-7px) scaleY(1.15); opacity: 0.08; }
+  }
+  .cabin-backdrop {
+    background: rgba(10, 10, 12, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: cabinFade 0.22s ease both;
+  }
+  html[data-theme="light"] .cabin-backdrop {
+    background: rgba(26, 31, 26, 0.42);
+  }
+  .cabin-dialog {
+    animation: campIn 0.32s var(--expo) both;
+  }
+  @keyframes cabinFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ---------- Top-left Easter Egg HUD pill + custom badges ---------- */
+  .egg-hud-pill--complete {
+    border-color: color-mix(in srgb, var(--moss-text) 55%, transparent);
+    box-shadow: var(--nav-shadow), 0 0 18px -6px color-mix(in srgb, var(--moss-text) 45%, transparent);
+  }
+  .egg-slot {
+    transition: transform 0.35s var(--expo), opacity 0.25s ease, border-color 0.25s ease;
+  }
+  .egg-slot--off {
+    border: 1px dashed color-mix(in srgb, var(--cream) 22%, transparent);
+    color: color-mix(in srgb, var(--cream) 45%, transparent);
+    opacity: 0.42;
+  }
+  .egg-slot--on {
+    border: 1px solid color-mix(in srgb, var(--moss-text) 62%, transparent);
+    background: color-mix(in srgb, var(--moss) 20%, var(--surface-sub));
+    color: var(--cream);
+    box-shadow: 0 0 10px -3px color-mix(in srgb, var(--moss-text) 55%, transparent);
+  }
+  html[data-theme="light"] .egg-slot--on {
+    background: color-mix(in srgb, var(--moss) 14%, var(--surface));
+    color: var(--moss-deep);
+  }
+  .egg-slot--pop {
+    animation: badgePop 0.65s var(--expo) both;
+  }
+  @keyframes badgePop {
+    0% { transform: scale(0.5); }
+    55% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+  }
+  .egg-popover {
+    animation: campIn 0.24s var(--expo) both;
+  }
+  .egg-toast {
+    animation: eggToast 3.4s var(--expo) both;
+  }
+  @keyframes eggToast {
+    0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+    12%, 82% { opacity: 1; transform: translate3d(0, 0, 0); }
+    100% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  }
+
+  /* ---------- Summit flag soft hover (La ruta, zero jump vs GSAP scale) ---------- */
+  .summit-flag-trigger:focus,
+  .summit-flag-trigger:focus-visible,
+  .cabin-refuge:focus,
+  .cabin-refuge:focus-visible,
+  .mini-camp--interactive:focus {
+    outline: none;
+  }
+  .summit-flag-cloth {
+    transition: filter 0.4s ease, opacity 0.35s ease;
+  }
+  .summit-flag-trigger:hover .summit-flag-cloth,
+  .summit-flag-trigger:focus-visible .summit-flag-cloth {
+    filter: brightness(1.22) drop-shadow(0 0 8px rgba(104, 198, 115, 0.72));
+  }
+
+  /* ---------- On-demand Perseids meteor shower (GPU transform + opacity only) ---------- */
+  .perseid-layer {
+    position: fixed;
+    inset: var(--mat);
+    z-index: 52;
+    border-radius: var(--radius);
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+  .perseid-star {
+    position: absolute;
+    height: 2.2px;
+    border-radius: 999px;
+    opacity: 0;
+    transform-origin: left center;
+    will-change: transform, opacity;
+    background: linear-gradient(
+      90deg,
+      rgba(78, 158, 87, 0) 0%,
+      rgba(78, 158, 87, 0.36) 40%,
+      rgba(104, 198, 115, 0.92) 84%,
+      #e8fce9 100%
+    );
+    animation: perseidStreak 950ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  .perseid-star::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background: #e8fce9;
+    box-shadow: 0 0 10px 2px rgba(95, 196, 107, 0.85);
+  }
+  html[data-theme="light"] .perseid-star {
+    background: linear-gradient(
+      90deg,
+      rgba(34, 94, 41, 0) 0%,
+      rgba(34, 94, 41, 0.38) 45%,
+      rgba(25, 75, 31, 0.92) 90%,
+      #144019 100%
+    );
+  }
+  html[data-theme="light"] .perseid-star::after {
+    background: #144019;
+    box-shadow: 0 0 8px 2px rgba(34, 94, 41, 0.45);
+  }
+  @keyframes perseidStreak {
+    0% {
+      transform: rotate(var(--p-angle)) translate3d(0, 0, 0) scaleX(0.35);
+      opacity: 0;
+    }
+    16% {
+      transform: rotate(var(--p-angle)) translate3d(55px, 0, 0) scaleX(1);
+      opacity: 0.95;
+    }
+    72% {
+      transform: rotate(var(--p-angle)) translate3d(240px, 0, 0) scaleX(1.08);
+      opacity: 0.72;
+    }
+    100% {
+      transform: rotate(var(--p-angle)) translate3d(340px, 0, 0) scaleX(0.7);
+      opacity: 0;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shooting-star-layer,
+  .perseid-layer {
+    display: none;
+  }
+  .cabin-house,
+  .egg-slot,
+  .summit-flag-cloth,
   .mini-climber,
   .ascent-card,
   .pill-arrow {
     transition: none;
   }
+  .cabin-smoke,
+  .cabin-walker,
+  .cabin-walker-arm,
+  .egg-slot--pop,
+  .egg-toast,
   .climber-pulse,
   .star-shimmer,
   .camp-enter {

@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { fullName, person } from '../data/portfolio'
+import { emitEggAction } from '../lib/eggs'
 import { useLang } from '../lib/i18n'
 import { scrollToTarget } from '../lib/scroll'
-import { ridgePath } from '../lib/trail'
+import { ridgePath, starField } from '../lib/trail'
 import { useReveal } from '../hooks/useReveal'
 import { ArrowUp, Check, Copy, GitHub, LinkedIn } from './icons'
 import Pill from './Pill'
+import ShootingStars from './ShootingStars'
 
 const RIDGE_BACK = ridgePath(57, { base: 700, amp: 240, steps: 20 })
 const RIDGE_FRONT = ridgePath(71, { base: 860, amp: 200, steps: 20 })
+const CONTACT_STARS = starField(37, 45).filter((s) => s.y < 520)
 
 export default function Contact() {
   const { t } = useLang()
@@ -42,8 +45,22 @@ export default function Contact() {
       <svg
         aria-hidden="true"
         viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMid slice"
+        style={{ opacity: 'var(--star-opacity)' }}
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
+        <g fill="var(--snow)">
+          {CONTACT_STARS.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={s.r} fillOpacity={s.o * 0.72} />
+          ))}
+        </g>
+      </svg>
+      <ShootingStars maxY={55} />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1600 900"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-[65%] w-full"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] w-full"
       >
         <path d={RIDGE_BACK} fill="var(--ridge-mid)" />
         <path d={RIDGE_FRONT} fill="var(--ridge-fore)" />
@@ -85,10 +102,21 @@ export default function Contact() {
           </div>
         </div>
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-cream/12 pt-7">
-          <p className="text-[13px] text-cream/70">
-            © {new Date().getFullYear()} {fullName} · {person.alias} · {t.footer}
-          </p>
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-cream/12 pt-7">
+          <div className="flex items-center gap-2.5">
+            <p className="text-[13px] text-cream/70">
+              © {new Date().getFullYear()} {fullName} · {person.alias} · {t.footer}
+            </p>
+            <button
+              type="button"
+              onClick={() => emitEggAction('open-terminal')}
+              aria-label="Abrir terminal suito"
+              title="suito:~$"
+              className="rounded-md border border-cream/15 px-1.5 py-0.5 font-mono text-[11px] text-cream/50 transition-colors hover:border-ochre/60 hover:text-ochre"
+            >
+              &gt;_
+            </button>
+          </div>
           <Pill as="button" type="button" ghost small icon={<ArrowUp />} onClick={() => scrollToTarget(0)}>
             {t.contact.back}
           </Pill>
