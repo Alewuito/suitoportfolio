@@ -98,16 +98,20 @@ export function getCtfTier() {
   return ctfTier >= 0 ? ctfTier : 0
 }
 
-export function unlockCtf(hintsOverride) {
+export function unlockCtf(hintsOverride, allowUpgrade = false) {
   const tier = Math.max(0, Math.min(2, typeof hintsOverride === 'number' ? hintsOverride : ctfHintsUsed))
   const isNew = !unlocked.has('ctf')
-  if (isNew) {
+  const current = ctfTier >= 0 ? ctfTier : 0
+  const upgraded = !isNew && allowUpgrade && tier < current
+  if (isNew || upgraded) {
     ctfTier = tier
     try {
       localStorage.setItem(CTF_TIER_SLOT, String(ctfTier))
     } catch {}
-    unlocked = new Set([...unlocked, 'ctf'])
-    persist()
+    if (isNew) {
+      unlocked = new Set([...unlocked, 'ctf'])
+      persist()
+    }
     const list = [...unlocked]
     stateListeners.forEach((fn) => fn(list, 'ctf'))
   }

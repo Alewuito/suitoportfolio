@@ -18,7 +18,7 @@ const CTF_RULES = {
     'Pistas: puedes pedir hasta 2 pistas con el comando "hint", pero el color de tu insignia cambiará según las que uses:',
     '  ● Verde  (0 pistas) — resuelto limpio, sin ayuda',
     '  ● Oro    (1 pista)  — resuelto con 1 pista',
-    '  ● Bronce (2 pistas) — resuelto con 2 pistas (o atajo)',
+    '  ● Bronce (2 pistas) — resuelto con 2 pistas',
   ],
   en: [
     '── Mini CTF ─────────────────────────',
@@ -26,7 +26,7 @@ const CTF_RULES = {
     'Hints: you can request up to 2 hints with "hint", but your badge color depends on how many you use:',
     '  ● Green  (0 hints) — solved clean, zero help',
     '  ● Gold   (1 hint)  — solved with 1 hint',
-    '  ● Bronze (2 hints) — solved with 2 hints (or shortcut)',
+    '  ● Bronze (2 hints) — solved with 2 hints',
   ],
 }
 
@@ -232,7 +232,7 @@ export default function TerminalModal({ onClose }) {
       normalized === 'suitodesbloqueactf' ||
       normalized === 'suitounlockctf'
     ) {
-      const { tier } = unlockCtf(2)
+      const { tier } = unlockCtf(0, true)
       const colorName =
         tier === 0
           ? lang === 'en' ? 'green' : 'verde'
