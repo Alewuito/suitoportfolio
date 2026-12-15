@@ -111,6 +111,7 @@ html[data-theme="light"] {
   html {
     background: var(--frame);
     color-scheme: dark;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -229,33 +230,56 @@ html[data-theme="light"] {
   .wordmark {
     font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 0.82;
-    font-size: clamp(5rem, 16.5vw, 14.5rem);
+    line-height: 0.84;
+    font-size: clamp(4.1rem, 16vw, 14.5rem);
     color: var(--wordmark);
   }
-  /* Clean black mist in dark mode / clean stone-white mist in light mode — zero green fog behind Suito */
+  /* Clean black mist in dark mode / clean stone-white mist in light mode — tall enough on mobile so Suito always sits on clean mist */
   .hero-mist {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    height: 48%;
+    height: 68%;
     pointer-events: none;
     background: linear-gradient(
       to top,
       #0c0c0e 0%,
-      rgba(12, 12, 14, 0.95) 36%,
-      rgba(16, 16, 19, 0.65) 66%,
+      rgba(12, 12, 14, 0.96) 46%,
+      rgba(16, 16, 19, 0.72) 72%,
       transparent 100%
     );
   }
   html[data-theme="light"] .hero-mist {
+    height: 72%;
     background: linear-gradient(
       to top,
       var(--frame) 0%,
-      color-mix(in srgb, var(--frame) 90%, transparent) 32%,
-      color-mix(in srgb, var(--frame) 55%, transparent) 62%,
+      var(--frame) 50%,
+      color-mix(in srgb, var(--frame) 88%, transparent) 74%,
       transparent 100%
     );
+  }
+  @media (min-width: 1024px) {
+    .hero-mist {
+      height: 48%;
+      background: linear-gradient(
+        to top,
+        #0c0c0e 0%,
+        rgba(12, 12, 14, 0.95) 36%,
+        rgba(16, 16, 19, 0.65) 66%,
+        transparent 100%
+      );
+    }
+    html[data-theme="light"] .hero-mist {
+      height: 48%;
+      background: linear-gradient(
+        to top,
+        var(--frame) 0%,
+        color-mix(in srgb, var(--frame) 90%, transparent) 32%,
+        color-mix(in srgb, var(--frame) 55%, transparent) 62%,
+        transparent 100%
+      );
+    }
   }
   .display {
     font-weight: 800;
@@ -304,13 +328,18 @@ html[data-theme="light"] {
   .hero-copy {
     position: relative;
     border-radius: var(--radius);
-    padding: 1.3rem 1.4rem;
-    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    padding: 1.15rem 1.25rem;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     border: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
     box-shadow: var(--card-shadow);
   }
+  html[data-theme="light"] .hero-copy {
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    border-color: color-mix(in srgb, var(--cream) 14%, transparent);
+  }
   @media (min-width: 1024px) {
     .hero-copy {
+      padding: 1.3rem 1.4rem;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
@@ -902,6 +931,11 @@ html[data-theme="light"] {
     border: 1px dashed color-mix(in srgb, var(--cream) 22%, transparent);
     color: color-mix(in srgb, var(--cream) 45%, transparent);
     opacity: 0.42;
+  }
+  html[data-theme="light"] .egg-slot--off {
+    border-color: color-mix(in srgb, var(--cream) 26%, transparent);
+    color: color-mix(in srgb, var(--cream) 55%, transparent);
+    opacity: 0.58;
   }
   .egg-slot--on {
     border: 1px solid color-mix(in srgb, var(--moss-text) 62%, transparent);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { scrollToTarget } from '../lib/scroll'
 import { useTheme } from '../lib/theme'
@@ -13,11 +13,15 @@ const LINKS = [
   { id: 'contacto', key: 'contact' },
 ]
 
-// Floating quick-access nav with Inicio/Home, active section highlight, language switch and light/dark toggle.
+// Responsive floating nav:
+// - Mobile (<768px): compact top-right pill (lang + theme + clean dropdown menu) sharing row 1 with EasterHud.
+// - Desktop (>=768px): centered horizontal pill with all 6 links, lang switch & theme toggle.
 export default function Nav() {
   const { t, lang, setLang } = useLang()
   const { theme, toggleTheme } = useTheme()
   const [current, setCurrent] = useState('inicio')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const mobileWrap = useRef(null)
 
   useEffect(() => {
     const sections = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean)
@@ -41,58 +45,150 @@ export default function Nav() {
     }
   }, [lang])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (e) => {
+      if (mobileWrap.current && !mobileWrap.current.contains(e.target)) setMenuOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
   const go = (id) => (e) => {
     e.preventDefault()
+    setMenuOpen(false)
     scrollToTarget(id === 'inicio' ? 0 : `#${id}`)
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex justify-center px-2 sm:top-4 sm:px-3">
-      <nav
-        data-nav
-        aria-label={t.nav.label}
-        className="nav-pill no-scrollbar pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto whitespace-nowrap rounded-full p-1 text-[10.5px] font-medium min-[420px]:text-[11.5px] sm:gap-1 sm:p-1.5 sm:text-[13px]"
-      >
-        {LINKS.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            onClick={go(item.id)}
-            aria-current={current === item.id ? 'true' : undefined}
-            className="nav-link shrink-0 px-[6px] py-1.5 min-[420px]:px-2 sm:px-3 sm:py-2"
+    <>
+      {/* Desktop & tablet centered pill */}
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-[60] hidden justify-center px-3 md:flex">
+        <nav
+          data-nav
+          aria-label={t.nav.label}
+          className="nav-pill pointer-events-auto flex items-center gap-1 whitespace-nowrap rounded-full p-1.5 text-[13px] font-medium"
+        >
+          {LINKS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={go(item.id)}
+              aria-current={current === item.id ? 'true' : undefined}
+              className="nav-link shrink-0 px-3 py-2"
+            >
+              {t.nav[item.key]}
+            </a>
+          ))}
+
+          <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-cream/15" />
+
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            aria-label={t.nav.langSwitch}
+            className="nav-link flex shrink-0 items-center gap-1 px-2.5 py-2 tracking-wide"
           >
-            {t.nav[item.key]}
-          </a>
-        ))}
+            <span aria-hidden="true" className="flex items-center gap-1">
+              <span className={lang === 'es' ? 'text-cream' : 'text-cream/40'}>ES</span>
+              <span className="text-cream/30">/</span>
+              <span className={lang === 'en' ? 'text-cream' : 'text-cream/40'}>EN</span>
+            </span>
+          </button>
 
-        <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-cream/15 sm:mx-1" />
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? t.nav.toLight : t.nav.toDark}
+            title={theme === 'dark' ? t.nav.toLight : t.nav.toDark}
+            className="nav-link grid h-8 w-8 shrink-0 place-items-center text-cream"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </nav>
+      </header>
 
-        <button
-          type="button"
-          onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
-          aria-label={t.nav.langSwitch}
-          className="nav-link flex shrink-0 items-center gap-1 px-1.5 py-1.5 tracking-wide sm:px-2.5 sm:py-2"
-        >
-          <span aria-hidden="true" className="text-cream min-[480px]:hidden">
+      {/* Mobile compact top-right controls + dropdown menu (never overflows or collides) */}
+      <div ref={mobileWrap} className="fixed right-3.5 top-3.5 z-[60] md:hidden">
+        <div className="nav-pill flex h-9 items-center gap-0.5 rounded-full px-1 text-[11.5px] font-semibold">
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            aria-label={t.nav.langSwitch}
+            className="nav-link grid h-7 min-w-[2rem] place-items-center px-1.5 text-cream"
+          >
             {lang === 'es' ? 'EN' : 'ES'}
-          </span>
-          <span aria-hidden="true" className="hidden items-center gap-1 min-[480px]:flex">
-            <span className={lang === 'es' ? 'text-cream' : 'text-cream/40'}>ES</span>
-            <span className="text-cream/30">/</span>
-            <span className={lang === 'en' ? 'text-cream' : 'text-cream/40'}>EN</span>
-          </span>
-        </button>
+          </button>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? t.nav.toLight : t.nav.toDark}
-          title={theme === 'dark' ? t.nav.toLight : t.nav.toDark}
-          className="nav-link grid h-7 w-7 shrink-0 place-items-center text-cream sm:h-8 sm:w-8"
-        >
-          {theme === 'dark' ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-        </button>
-      </nav>
-    </header>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? t.nav.toLight : t.nav.toDark}
+            className="nav-link grid h-7 w-7 place-items-center text-cream"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+
+          <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-cream/15" />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-label={t.nav.label}
+            className={`grid h-7 w-7 place-items-center rounded-full transition-colors ${
+              menuOpen ? 'bg-moss text-[#f3f4f0]' : 'text-cream hover:bg-cream/10'
+            }`}
+          >
+            {menuOpen ? (
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <nav
+            aria-label={t.nav.label}
+            className="egg-popover card-frame mt-2 w-48 p-1.5"
+          >
+            <ul className="space-y-0.5">
+              {LINKS.map((item) => {
+                const active = current === item.id
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={go(item.id)}
+                      aria-current={active ? 'true' : undefined}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                        active
+                          ? 'bg-moss text-[#f3f4f0]'
+                          : 'text-cream/85 hover:bg-surface-sub hover:text-cream'
+                      }`}
+                    >
+                      <span>{t.nav[item.key]}</span>
+                      {active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#f3f4f0]" />}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </>
   )
 }

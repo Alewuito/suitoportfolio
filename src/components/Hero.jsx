@@ -74,7 +74,7 @@ export default function Hero() {
       <div className="grade" />
       <div className="hero-mist" aria-hidden="true" />
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-6 px-[4vw] pb-12 sm:pb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-[max(3vw,2rem)]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-4 pb-6 sm:gap-5 sm:px-6 sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:px-[4vw] lg:pb-[max(3vw,2rem)]">
         <div className="pointer-events-auto z-10 shrink-0">
           <h1 data-wordmark className="wordmark" aria-label={`${person.alias}, ${fullName}`}>
             <span aria-hidden="true">{person.alias}</span>

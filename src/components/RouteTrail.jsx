@@ -112,7 +112,7 @@ export default function RouteTrail({ camps, onOpenCabin }) {
               onClick={() => goTo(current + 1)}
               disabled={current === n - 1}
               aria-label={t.route.next}
-              className="grid h-9 w-9 place-items-center rounded-full bg-cream text-ink transition-opacity disabled:opacity-30"
+              className="grid h-9 w-9 place-items-center rounded-full bg-moss text-[#f3f4f0] transition-opacity disabled:opacity-30"
             >
               <Arrow />
             </button>
@@ -129,10 +129,10 @@ export default function RouteTrail({ camps, onOpenCabin }) {
               aria-current={i === current ? 'true' : undefined}
               className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 i === current
-                  ? 'border-ochre bg-ochre/15 text-cream'
+                  ? 'border-moss bg-moss text-[#f3f4f0]'
                   : i < current
-                    ? 'border-moss/40 text-moss'
-                    : 'border-cream/15 text-cream/55'
+                    ? 'border-moss/45 text-ochre'
+                    : 'border-cream/15 text-cream/65'
               }`}
             >
               {pick(c.camp)}

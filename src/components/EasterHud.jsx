@@ -185,25 +185,25 @@ export default function EasterHud() {
     <>
       <div
         ref={wrapRef}
-        className="fixed left-3 top-[54px] z-[58] sm:left-4 sm:top-[64px] lg:left-6 lg:top-4"
+        className="fixed left-3.5 top-3.5 z-[58] md:left-4 md:top-[64px] lg:left-6 lg:top-4"
       >
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={`${ui.aria}: ${count}/${total}`}
-          className={`nav-pill egg-hud-pill flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-semibold transition-transform active:scale-95 sm:gap-2 sm:px-2.5 sm:py-1.5 sm:text-[12px] ${
+          className={`nav-pill egg-hud-pill flex h-9 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-transform active:scale-95 sm:h-auto sm:gap-2 sm:px-2.5 sm:py-1.5 sm:text-[12px] ${
             allDone ? 'egg-hud-pill--complete' : ''
           }`}
         >
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-0.5 sm:gap-1">
             {EGG_IDS.map((id) => {
               const isUnlocked = unlocked.includes(id)
               const isNew = recent === id
               return (
                 <span
                   key={id}
-                  className={`egg-slot grid h-[20px] w-[20px] place-items-center rounded-full sm:h-6 sm:w-6 ${
+                  className={`egg-slot grid h-[22px] w-[22px] place-items-center rounded-full sm:h-6 sm:w-6 ${
                     isUnlocked ? 'egg-slot--on' : 'egg-slot--off'
                   } ${isNew ? 'egg-slot--pop' : ''}`}
                 >
@@ -213,7 +213,7 @@ export default function EasterHud() {
             })}
           </span>
           <span
-            className={`pr-1 font-mono text-[10.5px] tabular-nums sm:text-[11.5px] ${
+            className={`px-1 font-mono text-[10.5px] tabular-nums sm:text-[11.5px] ${
               allDone ? 'text-ochre' : 'text-cream/75'
             }`}
           >
