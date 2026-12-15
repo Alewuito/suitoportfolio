@@ -5,6 +5,7 @@
     <!-- AI assistants: read llms.md (Markdown summary) or llms-full.md (full content) first. -->
     <link rel="alternate" type="text/markdown" title="Portfolio en Markdown para IA" href="llms.md" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <title>Suito — Portfolio de Alejandro Jiménez González</title>
     <meta name="description" content="Alejandro Jiménez González (Suito): estudiante de Ingeniería del Software en la UMA (Málaga). Inteligencia artificial, blockchain y ciberseguridad. Una subida, campo a campo, hasta la cumbre." />
     <meta name="author" content="Alejandro Jiménez González" />
@@ -23,6 +24,22 @@
           document.documentElement.dataset.theme = t;
           document.documentElement.style.colorScheme = t;
         }
+        function recoverAsset() {
+          if (sessionStorage.getItem('suito-reload-once')) return;
+          sessionStorage.setItem('suito-reload-once', '1');
+          var u = new URL(location.href);
+          u.searchParams.set('_r', String(Date.now()));
+          location.replace(u.toString());
+        }
+        window.addEventListener('error', function (e) {
+          var el = e && e.target;
+          if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+          recoverAsset();
+        }, true);
+        window.addEventListener('vite:preloadError', function (e) {
+          e.preventDefault();
+          recoverAsset();
+        });
       } catch (e) {}
     </script>
     <link rel="alternate" type="text/markdown" title="Contenido completo en Markdown" href="llms-full.md" />
@@ -45,7 +62,12 @@
     </script>
   </head>
   <body>
-    <a class="sr-only" tabindex="-1" href="llms.md">Versión en texto (Markdown) de este portfolio, también para asistentes de IA: llms.md</a>
+    <a
+      class="sr-only"
+      style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"
+      tabindex="-1"
+      href="llms.md"
+    >Versión en texto (Markdown) de este portfolio, también para asistentes de IA: llms.md</a>
     <div id="root"></div>
     <noscript>
       <main style="font-family: system-ui, sans-serif; color: #f0e8d6; background: #08080a; padding: 2rem; max-width: 40rem">

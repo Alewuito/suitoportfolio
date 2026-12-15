@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { emitEggAction, initConsoleEgg, onEggAction } from './lib/eggs'
 import { ScrollTrigger } from './lib/gsap'
 import { useLang } from './lib/i18n'
@@ -12,17 +12,25 @@ import Hero from './components/Hero'
 import Nav from './components/Nav'
 import PerseidShower from './components/PerseidShower'
 import Route from './components/Route'
-
-const TerminalModal = lazy(() => import('./components/TerminalModal'))
+import TerminalModal from './components/TerminalModal'
 
 export default function App() {
   const { lang, t } = useLang()
   const [terminalOpen, setTerminalOpen] = useState(false)
+  const closeTerminal = useCallback(() => setTerminalOpen(false), [])
 
   // Always start cleanly at the top (Hero / Suito) on initial load / reload.
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     if (!window.location.hash) window.scrollTo(0, 0)
+    try {
+      sessionStorage.removeItem('suito-reload-once')
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('_r')) {
+        url.searchParams.delete('_r')
+        history.replaceState(null, '', url.pathname + url.search + url.hash)
+      }
+    } catch {}
     initConsoleEgg()
   }, [])
 
@@ -104,11 +112,7 @@ export default function App() {
         <Contact />
       </main>
 
-      {terminalOpen && (
-        <Suspense fallback={null}>
-          <TerminalModal onClose={() => setTerminalOpen(false)} />
-        </Suspense>
-      )}
+      {terminalOpen && <TerminalModal onClose={closeTerminal} />}
     </>
   )
 }

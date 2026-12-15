@@ -103,7 +103,7 @@ export default function Contact() {
         </div>
 
         <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-cream/12 pt-7">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-[13px] text-cream/70">
               © {new Date().getFullYear()} {fullName} · {person.alias} · {t.footer}
             </p>
@@ -112,7 +112,7 @@ export default function Contact() {
               onClick={() => emitEggAction('open-terminal')}
               aria-label="Abrir terminal suito"
               title="suito:~$"
-              className="rounded-md border border-cream/15 px-1.5 py-0.5 font-mono text-[11px] text-cream/50 transition-colors hover:border-ochre/60 hover:text-ochre"
+              className="inline-flex min-h-[32px] min-w-[34px] items-center justify-center rounded-lg border border-cream/18 bg-surface-sub/60 px-2 py-1 font-mono text-[12px] text-cream/65 transition-colors hover:border-ochre/65 hover:text-ochre active:scale-95"
             >
               &gt;_
             </button>

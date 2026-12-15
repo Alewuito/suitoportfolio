@@ -3,10 +3,10 @@ import { camps } from '../data/portfolio'
 import { onEggAction, unlockEgg } from '../lib/eggs'
 import { CINE, ScrollTrigger } from '../lib/gsap'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import CabinModal from './CabinModal'
 import RouteTrail from './RouteTrail'
 
 const RouteAscent = lazy(() => import('./RouteAscent'))
-const CabinModal = lazy(() => import('./CabinModal'))
 
 // Mount ONLY the active layout: desktop gets the lazy-loaded pinned scroll
 // ascent (with MotionPathPlugin); mobile & reduced-motion never download or
@@ -40,11 +40,7 @@ export default function Route() {
       ) : (
         <RouteTrail camps={camps} onOpenCabin={openCabin} />
       )}
-      {cabinOpen && (
-        <Suspense fallback={null}>
-          <CabinModal onClose={() => setCabinOpen(false)} />
-        </Suspense>
-      )}
+      {cabinOpen && <CabinModal onClose={() => setCabinOpen(false)} />}
     </section>
   )
 }
