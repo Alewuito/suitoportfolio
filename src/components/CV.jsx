@@ -1,25 +1,18 @@
 import { useMemo, useRef, useState } from 'react'
 import { awards, cv, languages } from '../data/portfolio'
 import { useLang } from '../lib/i18n'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReveal } from '../hooks/useReveal'
 import { AreaTags, ExpandToggle, HighlightList } from './Camp'
 import { ArrowUpRight, Check } from './icons'
 import SectionHead from './SectionHead'
 
-function firstSentence(text) {
-  if (!text) return ''
-  const match = text.match(/^.+?[.!?](?:\s|$)/)
-  return match ? match[0].trim() : text
-}
-
 function Entry({ entry, index }) {
   const { t, pick } = useLang()
   const [expanded, setExpanded] = useState(false)
-  const fullSummary = entry.summary ? pick(entry.summary) : ''
-  const brief = firstSentence(fullSummary)
-  const restSummary = fullSummary.length > brief.length + 4 ? fullSummary.slice(brief.length).trim() : ''
+  const summary = entry.summary ? pick(entry.summary) : ''
   const bullets = entry.bullets ? pick(entry.bullets) : []
-  const hasMore = bullets.length > 0 || restSummary.length > 0
+  const hasMore = bullets.length > 0
   const detailsId = `cv-entry-${index}`
 
   return (
@@ -46,8 +39,8 @@ function Entry({ entry, index }) {
         {entry.tools && <span className="text-cream/45"> · {pick(entry.tools)}</span>}
       </p>
 
-      {brief && (
-        <p className={`mt-3 text-[14px] leading-relaxed text-cream-dim ${hasMore ? '' : 'pb-4'}`}>{brief}</p>
+      {summary && (
+        <p className={`mt-3 text-[14px] leading-relaxed text-cream-dim ${hasMore ? '' : 'pb-4'}`}>{summary}</p>
       )}
 
       {hasMore && (
@@ -55,8 +48,7 @@ function Entry({ entry, index }) {
           <ExpandToggle open={expanded} onToggle={() => setExpanded((v) => !v)} controlsId={detailsId} />
           <div id={detailsId} className="expand-panel" data-open={expanded}>
             <div className="expand-panel-inner">
-              {restSummary && <p className="mt-3 text-[13.5px] leading-relaxed text-cream/75">{restSummary}</p>}
-              {bullets.length > 0 && <HighlightList items={bullets} dotClass="bg-ochre" />}
+              <HighlightList items={bullets} dotClass="bg-ochre" />
             </div>
           </div>
         </div>
@@ -83,13 +75,21 @@ function Entry({ entry, index }) {
 }
 
 const FILTER_KEYS = ['all', 'competition', 'project', 'course']
+const MOBILE_INITIAL = 3
+const FEATURED_TITLES = [
+  'Blockchain for Good Hackathon',
+  'Cursor Build Night Málaga',
+  'IoBuilders Digital Bond Platform',
+]
 
 // Compact, filterable CV: Education + Languages alongside Hackathon Awards,
 // followed by a filterable timeline of all 9 competitions, projects and certs.
 export default function CV() {
-  const { t, pick } = useLang()
+  const { t, lang, pick } = useLang()
   const root = useRef(null)
+  const isWide = useMediaQuery('(min-width: 768px)')
   const [filter, setFilter] = useState('all')
+  const [showAll, setShowAll] = useState(false)
   const { education, entries } = cv
 
   useReveal(root)
@@ -104,7 +104,16 @@ export default function CV() {
     [entries],
   )
 
-  const visibleEntries = filter === 'all' ? entries : entries.filter((e) => e.type === filter)
+  const visibleEntries = useMemo(() => {
+    if (filter !== 'all') return entries.filter((e) => e.type === filter)
+    const featured = FEATURED_TITLES.map((title) => entries.find((e) => e.title === title)).filter(Boolean)
+    const rest = entries.filter((e) => !FEATURED_TITLES.includes(e.title))
+    return [...featured, ...rest]
+  }, [entries, filter])
+
+  const canFold = !isWide && visibleEntries.length > MOBILE_INITIAL
+  const displayedEntries = canFold && !showAll ? visibleEntries.slice(0, MOBILE_INITIAL) : visibleEntries
+  const hiddenCount = visibleEntries.length - MOBILE_INITIAL
 
   return (
     <section ref={root} id="cv" aria-labelledby="cv-title" className="section">
@@ -178,7 +187,10 @@ export default function CV() {
             <button
               key={key}
               type="button"
-              onClick={() => setFilter(key)}
+              onClick={() => {
+                setFilter(key)
+                setShowAll(false)
+              }}
               aria-pressed={filter === key}
               className="chip chip--btn"
             >
@@ -190,10 +202,48 @@ export default function CV() {
       </div>
 
       <ol className="mt-5 grid gap-4 md:grid-cols-2">
-        {visibleEntries.map((entry, i) => (
+        {displayedEntries.map((entry, i) => (
           <Entry key={`${entry.title?.es ?? entry.title}-${i}`} entry={entry} index={i} />
         ))}
       </ol>
+
+      {canFold && (
+        <div className="mt-5 flex justify-center md:hidden">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            aria-expanded={showAll}
+            className="inline-flex items-center gap-2.5 rounded-full border border-ochre/55 bg-moss/12 px-5 py-2.5 text-[13px] font-semibold text-cream shadow-[var(--card-shadow)] transition-colors hover:border-ochre hover:bg-moss/22 active:scale-[0.98]"
+          >
+            <span>
+              {showAll
+                ? lang === 'en'
+                  ? 'Show less'
+                  : 'Mostrar menos'
+                : lang === 'en'
+                  ? 'View full history'
+                  : 'Ver más del historial'}
+            </span>
+            {!showAll && (
+              <span className="rounded-full bg-moss/25 px-2 py-0.5 font-mono text-[11px] font-bold text-ochre tabular-nums">
+                +{hiddenCount}
+              </span>
+            )}
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className={`h-4 w-4 text-ochre transition-transform duration-300 ${showAll ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      )}
     </section>
   )
 }

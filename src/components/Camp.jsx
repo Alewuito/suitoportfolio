@@ -15,7 +15,7 @@ export function ExpandToggle({ open, onToggle, controlsId }) {
       onClick={onToggle}
       aria-expanded={open}
       aria-controls={controlsId}
-      className="expand-btn mt-3 inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-surface-sub/60 px-3 py-1 text-[12px] font-medium text-cream/85 transition-colors hover:border-ochre/55 hover:text-cream"
+      className="expand-btn mt-3 inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-surface-sub/60 px-3 py-1 text-[12px] font-medium text-cream/85 transition-colors hover:border-ochre/55 hover:text-cream lg:hidden"
     >
       <span>{label}</span>
       <svg

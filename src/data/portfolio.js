@@ -104,8 +104,8 @@ export const camps = [
     project: 'Traffic Lights Arena',
     areas: ['ai'],
     summary: {
-      es: 'Controlador adaptativo de tráfico urbano desarrollado en 105 minutos en la Cursor Build Night Málaga: 4.º de 17 equipos (puntuación 18.108), evaluado en un 80 % sobre mapas sellados.',
-      en: 'Adaptive urban traffic-signal controller engineered in 105 minutes at Cursor Build Night Málaga: 4th of 17 teams (18.108 score), evaluated 80% on sealed private maps.',
+      es: 'Controlador adaptativo de tráfico urbano desarrollado en 105 minutos en la Cursor Build Night Málaga (4.º de 17 equipos, 18.108 puntos).',
+      en: 'Adaptive urban traffic-signal controller engineered in 105 minutes at Cursor Build Night Málaga (4th of 17 teams, 18.108 score).',
     },
     highlights: {
       es: [
@@ -139,8 +139,8 @@ export const camps = [
     grade: 'AD',
     project: 'SuitoFocus',
     summary: {
-      es: 'Aplicación web v3.0.0 de productividad, control financiero y planificación nutricional diseñada desde cero sin frameworks ni dependencias externas (~14.450 líneas en 22 módulos).',
-      en: 'v3.0.0 personal productivity, finance and nutrition platform engineered from scratch with zero frameworks or external runtime dependencies (~14,450 lines across 22 modules).',
+      es: 'Aplicación web v3.0.0 de productividad, control financiero y planificación nutricional diseñada desde cero sin frameworks (~14.450 líneas).',
+      en: 'v3.0.0 personal productivity, finance and nutrition platform engineered from scratch with zero frameworks (~14,450 lines).',
     },
     highlights: {
       es: [
@@ -301,8 +301,8 @@ export const camps = [
       en: 'The camera measures elbow angles and counts reps with MediaPipe Pose without the image leaving the phone. It has a PIN-protected physio mode, works offline and sends push reminders from a Cloudflare Worker. 148 tests with node:test.',
     },
     next: {
-      es: 'Validada con fisios: crecerá a cualquier lesión con roles paciente y fisioterapeuta.',
-      en: 'Loved by physios: expanding to any injury with patient & physio roles.',
+      es: 'Ampliación en marcha a cualquier lesión, con roles separados de paciente y fisioterapeuta.',
+      en: 'Expanding to any injury with dedicated patient and physiotherapist roles.',
     },
     motto: 'Esto se pone recto, por la gloria de mi madre',
     role: {
@@ -412,17 +412,17 @@ export const cv = {
       subtitle: 'Proof of Aid Platform',
       tools: 'Solidity, EIP-712, Merkle Trees',
       summary: {
-        es: 'Seleccionado entre los 25 mejores de 140 candidatos en un sprint de 30 horas para construir una plataforma humanitaria descentralizada. Implementé escrow automático en ETH, firmas sin gas EIP-712 y árboles de Merkle para verificar rutas sin exponer coordenadas GPS.',
-        en: 'Selected among the Top 25 of 140 candidates in a 30-hour sprint to build a decentralized humanitarian platform. Implemented automated ETH escrow, gasless EIP-712 signatures and Merkle trees to verify delivery routes without exposing GPS coordinates.',
+        es: 'Plataforma humanitaria descentralizada construida en un sprint de 30 horas con escrow automático en ETH y clasificación NFT.',
+        en: 'Decentralized humanitarian platform engineered in a 30-hour sprint with automated ETH escrow pools and an NFT leaderboard.',
       },
       bullets: {
         es: [
-          'Seleccionado entre los 25 mejores de 140 candidatos en un sprint de 30 horas para construir una plataforma humanitaria descentralizada con escrow automático en ETH y clasificación gamificada NFT.',
-          'Seguimiento logístico en zonas de conflicto con firmas sin gas EIP-712 y árboles de Merkle para verificar rutas sin exponer coordenadas GPS sensibles.',
+          'Firmas sin gas EIP-712 para confirmar entregas sobre el terreno sin fricción.',
+          'Árboles de Merkle para verificar rutas logísticas en zonas de conflicto sin exponer coordenadas GPS.',
         ],
         en: [
-          'Selected among the Top 25 of 140 candidates during a 30-hour sprint to engineer a decentralized humanitarian platform with automated ETH escrow pools and an NFT leaderboard.',
-          'Secured logistical tracking in conflict zones using EIP-712 gasless signatures and Merkle Trees to verify routes without exposing GPS coordinates.',
+          'Gasless EIP-712 signatures for frictionless field delivery confirmations.',
+          'Merkle trees verifying logistical routes in conflict zones without exposing sensitive GPS coordinates.',
         ],
       },
     },
@@ -448,17 +448,17 @@ export const cv = {
       subtitle: { es: 'Optimización de costes cloud', en: 'Cloud Cost Optimization' },
       tools: 'Python, Pipelines',
       summary: {
-        es: 'Pipeline analítico en Python para ingerir y normalizar grandes volúmenes de consumo cloud por servicio y equipo. Combina IA y reglas de negocio para prever desviaciones de gasto, detectar recursos sobredimensionados y priorizar ahorros.',
-        en: 'Analytical Python pipeline ingesting and normalizing large cloud consumption datasets by service and team. Combines AI and business rules to forecast spend drift, flag over-provisioned resources and prioritize savings.',
+        es: 'Plataforma analítica que transforma datos de consumo cloud en recomendaciones priorizadas de ahorro.',
+        en: 'Analytics platform turning raw cloud consumption telemetry into prioritized cost-saving recommendations.',
       },
       bullets: {
         es: [
-          'Detección de ahorros cloud con un pipeline de ingesta en Python que procesa y normaliza grandes volúmenes de consumo.',
-          'Conciliación financiera automatizada con previsión de gasto y alertas de sobredimensionamiento.',
+          'Pipeline en Python para ingerir y normalizar costes por servicio, entorno y equipo.',
+          'Conciliación automatizada con IA y reglas para prever desviaciones y detectar recursos sobredimensionados.',
         ],
         en: [
-          'Identified cloud savings via a scalable Python data ingestion pipeline normalizing large consumption datasets.',
-          'Automated enterprise financial reconciliation with spend forecasting and over-provisioning detection.',
+          'Python ingestion pipeline normalizing cloud spend by service, environment and team.',
+          'Automated AI + rule reconciliation forecasting spend drift and flagging over-provisioned assets.',
         ],
       },
     },
@@ -472,17 +472,17 @@ export const cv = {
       subtitle: { es: 'Simulación multiagente', en: 'Multi-Agent Simulation' },
       tools: 'Python, NumPy',
       summary: {
-        es: '4.º puesto global (18.108 puntos) en 105 minutos coordinando agentes de IA en paralelo para optimizar un controlador multiagente de tráfico en Python y NumPy. Validado con una batería propia de 41 escenarios extremos frente al 80 % de mapas privados.',
-        en: '4th place overall (18.108 score) in 105 minutes coordinating parallel AI agents to tune a multi-agent traffic controller in Python and NumPy. Stress-tested against a custom 41-scenario edge-case suite for the 80% sealed maps.',
+        es: 'Controlador adaptativo de tráfico urbano desarrollado en 105 minutos coordinando agentes de IA en paralelo (18.108 puntos).',
+        en: 'Adaptive urban traffic controller built in 105 minutes coordinating parallel AI agents (18.108 score).',
       },
       bullets: {
         es: [
-          '4.º puesto global con estrategias de sincronización multiagente en Python y NumPy para simulaciones discretas de tráfico.',
-          'Batería propia de más de 40 escenarios de colisión y momento para validar resiliencia.',
+          'Sincronización multiagente en Python y NumPy sobre simulación discreta de tráfico.',
+          'Batería propia de 41 escenarios de colisión y carga extrema para generalizar al 80 % de mapas privados.',
         ],
         en: [
-          'Achieved 4th place globally engineering multi-agent synchronization strategies in Python and NumPy.',
-          'Built a custom 40+ collision and momentum stress-testing suite to guarantee resilience.',
+          'Multi-agent synchronization in Python and NumPy over discrete traffic simulation.',
+          'Custom 41-scenario collision and stress suite built to generalize to the 80% sealed maps.',
         ],
       },
     },
@@ -495,19 +495,17 @@ export const cv = {
       subtitle: { es: 'Liquidación DvP · UMA × IoBuilders', en: 'DvP Settlement · UMA × IoBuilders' },
       tools: 'Go, Canton, Daml, gRPC',
       summary: {
-        es: 'Plataforma institucional de bonos tokenizados sobre una red Canton dockerizada de 3 nodos con contratos Daml CIP-056 y API concurrente en Go sobre gRPC. Liquidación DvP sub-segundo con observabilidad (Prometheus, Grafana) y pruebas E2E en Playwright (99,9 % de fiabilidad).',
-        en: 'Institutional tokenized bond platform on a 3-node Dockerized Canton network with Daml CIP-056 contracts and a concurrent Go API over gRPC. Sub-second DvP settlement backed by Prometheus/Grafana observability and Playwright E2E tests (99.9% reliability).',
+        es: 'Plataforma institucional de bonos digitales con liquidación atómica DvP sobre Canton y Daml.',
+        en: 'Institutional digital bond platform delivering atomic DvP settlement on Canton and Daml.',
       },
       bullets: {
         es: [
-          'Liquidación de bonos tokenizados entre 3 nodos con topología Canton en Docker y contratos Daml CIP-056.',
-          'Flujos DvP automatizados con sincronización en menos de un segundo mediante backend concurrente en Go sobre gRPC.',
-          '99,9 % de fiabilidad en integración con Prometheus, Grafana y pruebas E2E en Playwright.',
+          'Red Canton dockerizada de 3 nodos con contratos CIP-056 y API concurrente en Go sobre gRPC.',
+          'Sincronización sub-segundo respaldada por Prometheus, Grafana y pruebas E2E en Playwright (99,9 % de fiabilidad).',
         ],
         en: [
-          'Tokenized bond settlement across 3 independent nodes using Dockerized Canton and Daml CIP-056 smart contracts.',
-          'Automated DvP workflows with sub-second ledger sync via a concurrent Go REST backend over gRPC.',
-          '99.9% integration reliability backed by Prometheus, Grafana and Playwright E2E tests.',
+          '3-node Dockerized Canton topology with CIP-056 contracts and a concurrent Go REST API over gRPC.',
+          'Sub-second ledger sync backed by Prometheus, Grafana and Playwright E2E tests (99.9% reliability).',
         ],
       },
     },
@@ -545,17 +543,17 @@ export const cv = {
       subtitle: { es: 'Predicción de mercado', en: 'Market Prediction' },
       tools: { es: 'Python, cuantitativo', en: 'Python, Quant' },
       summary: {
-        es: 'Finalista destacado desarrollando y optimizando estrategias de trading algorítmico en Python bajo restricciones estrictas de latencia. Modelado cuantitativo sobre datos de mercado en tiempo real para mejorar rentabilidad simulada y reducir el drawdown.',
-        en: 'Top Finalist building and tuning algorithmic trading strategies in Python under strict latency constraints. Applied quantitative modeling on live market feeds to improve simulated returns and mitigate drawdowns.',
+        es: 'Estrategias cuantitativas de trading algorítmico en Python diseñadas bajo restricciones estrictas de latencia.',
+        en: 'Quantitative algorithmic trading strategies in Python built under strict latency constraints.',
       },
       bullets: {
         es: [
-          'Finalista destacado optimizando scripts de trading algorítmico en Python bajo restricciones estrictas de latencia.',
-          'Mayor rentabilidad simulada y menor drawdown procesando datos de mercado en directo.',
+          'Modelado sobre datos de mercado en tiempo real para mejorar la rentabilidad simulada.',
+          'Control de riesgo orientado a reducir el drawdown en escenarios de alta volatilidad.',
         ],
         en: [
-          'Top Finalist engineering low-latency algorithmic trading scripts in Python.',
-          'Maximized simulated returns and reduced drawdowns on high-throughput live market feeds.',
+          'Live market-feed modeling aimed at maximizing simulated returns.',
+          'Risk controls tuned to reduce drawdowns during high-volatility swings.',
         ],
       },
     },
@@ -567,19 +565,17 @@ export const cv = {
       subtitle: { es: 'Deep work y nutrición', en: 'Deep Work & Nutrition' },
       tools: 'JS ES6+, HTML5, Web Audio',
       summary: {
-        es: 'Aplicación web modular de productividad, finanzas y nutrición (~14.450 líneas en 22 archivos ES6+ sin frameworks). Integra el modelo metabólico Mifflin-St Jeor con datos BEDCA (OMS), síntesis acústica Web Audio y almacenamiento local-first sin telemetría.',
-        en: 'Modular productivity, finance and nutrition web app (~14,450 lines across 22 vanilla ES6+ files with zero frameworks). Integrates the Mifflin-St Jeor metabolic model with BEDCA data, Web Audio synthesis and local-first storage with zero telemetry.',
+        es: 'Aplicación web de productividad, finanzas y nutrición hecha desde cero sin frameworks (~14.450 líneas en 22 módulos ES6+).',
+        en: 'Framework-free productivity, finance and nutrition web app (~14,450 lines across 22 vanilla ES6+ modules).',
       },
       bullets: {
         es: [
-          'Plataforma modular en ES6+ nativo y HTML5 Drag & Drop con cero dependencias externas.',
-          'Planificación nutricional diaria automatizada según referencias OMS con el modelo Mifflin-St Jeor.',
-          'Arquitectura LocalStorage sin telemetría externa y síntesis de sonido con Web Audio API.',
+          'Planificación nutricional automática según OMS (Mifflin-St Jeor y datos BEDCA) con widgets drag & drop.',
+          'Almacenamiento local-first sin telemetría externa y síntesis acústica con Web Audio API.',
         ],
         en: [
-          'Zero-dependency modular client platform built in vanilla ES6+ and HTML5 Drag-and-Drop.',
-          'Automated daily nutrition planning adhering to WHO benchmarks via Mifflin-St Jeor metabolic models.',
-          'Privacy-first LocalStorage architecture with zero egress telemetry and Web Audio synthesis.',
+          'Automated WHO nutrition planning (Mifflin-St Jeor + BEDCA data) paired with drag-and-drop widgets.',
+          'Local-first storage with zero external telemetry and Web Audio API sound synthesis.',
         ],
       },
     },

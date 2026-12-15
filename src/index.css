@@ -646,7 +646,7 @@ html[data-theme="light"] {
     background: color-mix(in srgb, var(--surface) 96%, transparent);
   }
 
-  /* ---------- Smooth CSS accordion for expandable project details ---------- */
+  /* ---------- Smooth CSS accordion for expandable project details (mobile only; always open on desktop) ---------- */
   .expand-panel {
     display: grid;
     grid-template-rows: 0fr;
@@ -656,6 +656,12 @@ html[data-theme="light"] {
   .expand-panel[data-open="true"] {
     grid-template-rows: 1fr;
     opacity: 1;
+  }
+  @media (min-width: 1024px) {
+    .expand-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
   }
   .expand-panel-inner {
     overflow: hidden;
