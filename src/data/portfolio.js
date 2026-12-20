@@ -230,7 +230,6 @@ export const camps = [
     stack: ['Go', 'Fiber', 'DuckDB', 'React', 'TypeScript', 'Three.js', 'ECharts', 'Docker'],
     links: { code: 'https://github.com/Alewuito/gsec-soc-platform', demo: null },
     tools: ['Vite', 'PostgreSQL', 'Docker Compose', 'Nginx', 'GitHub Actions', 'PowerShell', 'Git'],
-    private: true,
   },
   {
     id: 'iobuilders-digital-bond',
